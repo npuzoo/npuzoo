@@ -111,11 +111,14 @@ def cmd_bench(model, repeats=3, lib_path=None, force=False, context=4096, out_pa
     finally:
         session.close()
     rep = report(meta, results, meta["model"], file_digest(meta["model"]))
-    print("\n%-12s %14s %14s %10s %10s" % ("WORKLOAD", "PREFILL tok/s", "GENERATE tok/s", "MEMORY", "NPU BUSY"))
+    print("\n%-12s %14s %14s %10s %10s %10s" % ("WORKLOAD", "PREFILL tok/s", "GENERATE tok/s", "MEMORY",
+                                               "NPU BUSY", "PEAK TEMP"))
     for name, r in results.items():
         load = r.get("npu_load") or {}
         busy = "%.0f%%" % load["npu_mean"] if "npu_mean" in load else "—"
-        print("%-12s %14s %14s %8s MB %10s" % (name, r["prefill_tps"], r["generate_tps"], r["memory_mb"], busy))
+        temp = "%.0f°C" % load["temp_peak_c"] if load.get("temp_peak_c") is not None else "—"
+        print("%-12s %14s %14s %8s MB %10s %10s" % (name, r["prefill_tps"], r["generate_tps"], r["memory_mb"],
+                                                   busy, temp))
     loads = [r.get("npu_load") for r in results.values()]
     problems = [npuload.verdict(x) for x in loads]
     for p in sorted(set(x for x in problems if x)):

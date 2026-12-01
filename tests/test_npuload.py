@@ -90,3 +90,34 @@ def test_perf_line_flags_a_cpu_only_run():
     assert "NPU 36% (max 37%)" in perf_line(perf, None, {"samples": 5, "npu_mean": 36.0, "npu_max": 37})
     line = perf_line(perf, None, {"samples": 8, "npu_mean": 0.0, "npu_max": 1, "cpu_busy": 97.0})
     assert "✗" in line and "did not run on the NPU" in line
+
+
+def _thermal(tmp_path, zones):
+    root = tmp_path / "thermal"
+    for i, (kind, milli) in enumerate(zones):
+        z = root / ("thermal_zone%d" % i)
+        z.mkdir(parents=True)
+        (z / "type").write_text(kind + "\n")
+        (z / "temp").write_text("%s\n" % milli)
+    return root
+
+
+def test_read_temps(tmp_path):
+    root = _thermal(tmp_path, [("soc-thermal", 47250), ("npu-thermal", 51800), ("broken", "x"), ("off", 200000)])
+    assert npuload.read_temps(str(root)) == {"soc-thermal": 47.2, "npu-thermal": 51.8}
+    assert npuload.read_temps(str(tmp_path / "none")) == {}
+
+
+def test_sampler_records_peak_temperature_without_root(tmp_path, monkeypatch):
+    root = _thermal(tmp_path, [("soc-thermal", 45000), ("npu-thermal", 50000)])
+    monkeypatch.setenv("NPUZOO_THERMAL", str(root))
+    monkeypatch.setenv("NPUZOO_NPU_LOAD", str(tmp_path / "missing"))       # no root: load unreadable
+    with npuload.Sampler(interval=0.005) as s:
+        (root / "thermal_zone1" / "temp").write_text("63500\n")
+        time.sleep(0.05)
+    assert s.summary["temp_peak_c"] == 63.5 and s.summary["temp_start_c"] == 50.0
+    assert s.summary["temp_max_c"]["npu-thermal"] == 63.5 and "error" in s.summary
+    assert "peak 64°C" in npuload.describe(s.summary)
+    m = npuload.merge([s.summary, {"samples": 0, "temp_peak_c": 70.0, "temp_max_c": {"npu-thermal": 70.0},
+                                   "temp_start_c": 44.0}])
+    assert m["temp_peak_c"] == 70.0 and m["temp_start_c"] == 44.0 and m["temp_max_c"]["npu-thermal"] == 70.0

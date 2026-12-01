@@ -10,6 +10,9 @@
   report says the load was not recorded instead of guessing. Bench reports
   carry the numbers, and docs/benchmarks.md shows them in an "NPU busy"
   column. Not yet run on a board.
+- The same sampler records the hottest reading of every SoC thermal zone
+  (`/sys/class/thermal`, no root needed) during each run; bench reports and
+  the benchmark page show the peak temperature next to the speed.
 
 ## 0.2.0 — 2026-11-17
 

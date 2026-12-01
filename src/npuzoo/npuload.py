@@ -14,7 +14,12 @@ keeps the CPU busy while the NPU stays near idle did not run where the user
 thinks it did: the model, or an operator in it, fell back to the CPU. That is
 the "it runs, but not on the NPU" case people only find out about when the
 frame rate or token rate is a tenth of what it should be.
+
+The same sampler records the SoC's thermal zones (/sys/class/thermal, readable
+without root): the hottest reading of each zone during the run, so a report
+says how hot the board got, not only how fast it was.
 """
+import glob
 import os
 import re
 import threading
@@ -29,6 +34,26 @@ MIN_SAMPLES = 3         # too short a run to judge
 
 def load_path():
     return os.environ.get("NPUZOO_NPU_LOAD") or LOAD_PATH
+
+
+def thermal_root():
+    return os.environ.get("NPUZOO_THERMAL") or "/sys/class/thermal"
+
+
+def read_temps(root=None):
+    """{zone type: degrees C} for every thermal zone that can be read, e.g. {"npu-thermal": 48.1}."""
+    out = {}
+    for zone in sorted(glob.glob(os.path.join(root or thermal_root(), "thermal_zone*"))):
+        try:
+            with open(os.path.join(zone, "type")) as f:
+                kind = f.read().strip() or os.path.basename(zone)
+            with open(os.path.join(zone, "temp")) as f:
+                milli = int(f.read().strip())
+        except (OSError, ValueError):
+            continue
+        if -40000 < milli < 150000:                 # millidegrees; ignore disabled or bogus zones
+            out[kind] = round(milli / 1000.0, 1)
+    return out
 
 
 def parse_load(text):
@@ -72,8 +97,13 @@ def cpu_times(path="/proc/stat"):
     return total - vals[3] - vals[4], total
 
 
-def summarise(samples, cpu0=None, cpu1=None, error=None, path=None):
+def summarise(samples, cpu0=None, cpu1=None, error=None, path=None, temps=None, temps0=None):
     out = {"source": path or load_path(), "samples": len(samples)}
+    if temps:
+        out["temp_max_c"] = dict(temps)
+        out["temp_peak_c"] = max(temps.values())
+    if temps0:
+        out["temp_start_c"] = max(temps0.values())
     if samples:
         width = min(len(s) for s in samples)
         per_core = [round(sum(s[i] for s in samples) / len(samples), 1) for i in range(width)]
@@ -102,6 +132,17 @@ def merge(summaries):
     cpus = [s["cpu_busy"] for s in summaries if s.get("cpu_busy") is not None]
     if cpus:
         out["cpu_busy"] = round(sum(cpus) / len(cpus), 1)
+    peaks = [s["temp_peak_c"] for s in summaries if s.get("temp_peak_c") is not None]
+    if peaks:
+        out["temp_peak_c"] = max(peaks)
+        zones = {}
+        for s in summaries:
+            for k, v in (s.get("temp_max_c") or {}).items():
+                zones[k] = max(v, zones.get(k, v))
+        out["temp_max_c"] = zones
+    starts = [s["temp_start_c"] for s in summaries if s.get("temp_start_c") is not None]
+    if starts:
+        out["temp_start_c"] = min(starts)
     return out
 
 
@@ -122,12 +163,13 @@ def describe(summary):
     """Short text for a result line: 'NPU 37% (max 61%)', or why there is no number."""
     if not summary:
         return None
+    temp = " · peak %.0f°C" % summary["temp_peak_c"] if summary.get("temp_peak_c") is not None else ""
     if "npu_mean" in summary:
         text = "NPU %.0f%% (max %d%%)" % (summary["npu_mean"], summary["npu_max"])
         if summary.get("cpu_busy") is not None:
             text += " · CPU %.0f%%" % summary["cpu_busy"]
-        return text
-    return "NPU load not recorded (%s)" % summary.get("error", "no samples")
+        return text + temp
+    return "NPU load not recorded (%s)%s" % (summary.get("error", "no samples"), temp)
 
 
 class Sampler(object):
@@ -141,26 +183,32 @@ class Sampler(object):
     so the sampler keeps running while the model generates.
     """
 
-    def __init__(self, interval=0.1, path=None):
-        self.interval, self.path = interval, path or load_path()
+    def __init__(self, interval=0.1, path=None, thermal=None):
+        self.interval, self.path, self.thermal = interval, path or load_path(), thermal
         self.summary, self._samples, self._error = None, [], None
         self._stop, self._thread, self._cpu0 = threading.Event(), None, None
+        self._temps, self._temps0, self._load_ok = {}, {}, False
 
     def _sample(self):
-        cores, err = read_load(self.path)
-        if cores is not None:
-            self._samples.append(cores)
-        return err
+        if self._load_ok:
+            cores, _ = read_load(self.path)
+            if cores is not None:
+                self._samples.append(cores)
+        for k, v in read_temps(self.thermal).items():
+            if v > self._temps.get(k, -1000.0):
+                self._temps[k] = v
 
     def _loop(self):
         while not self._stop.wait(self.interval):
             self._sample()
 
     def __enter__(self):
-        self._samples, self.summary = [], None
+        self._samples, self.summary, self._temps = [], None, {}
         _, self._error = read_load(self.path)           # readable at all? (this sample is not counted)
+        self._load_ok = self._error is None
+        self._temps0 = read_temps(self.thermal)
         self._cpu0 = cpu_times()
-        if self._error is None:
+        if self._load_ok or self._temps0:
             self._stop.clear()
             self._thread = threading.Thread(target=self._loop, name="npuzoo-npu-load", daemon=True)
             self._thread.start()
@@ -172,5 +220,6 @@ class Sampler(object):
             self._thread.join(timeout=2)
             self._thread = None
             self._sample()                               # the driver's counter covers the last moments too
-        self.summary = summarise(self._samples, self._cpu0, cpu_times(), self._error, self.path)
+        self.summary = summarise(self._samples, self._cpu0, cpu_times(), self._error, self.path,
+                                 self._temps, self._temps0)
         return False

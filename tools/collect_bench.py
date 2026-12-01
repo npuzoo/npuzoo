@@ -94,7 +94,8 @@ def clean(report, source=None):
             if isinstance(load, dict):
                 # the NPU driver's own load counter, sampled during the runs (npuzoo >= 0.2.1)
                 out["workloads"][name]["npu_load"] = {k: _num(load.get(k)) for k in
-                                                      ("samples", "npu_mean", "npu_max", "cpu_busy")}
+                                                      ("samples", "npu_mean", "npu_max", "cpu_busy",
+                                                       "temp_start_c", "temp_peak_c")}
     if not out["workloads"]:
         raise BadReport("no chat or long-prompt workload in the report")
     return out
@@ -144,7 +145,8 @@ def render(results):
         "are measured with the clocks pinned, so compare a pinned row only with",
         "another pinned row. NPU busy is the NPU driver's own load counter during",
         "the chat runs (recorded when bench runs with sudo); near 0% means the",
-        "model did not run on the NPU.",
+        "model did not run on the NPU. Peak temp is the hottest SoC thermal zone",
+        "during the runs; it depends on the cooling, so say what cooling you used.",
         "",
         "Raw data: [bench/results.json](../bench/results.json). To add yours, run",
         "`npuzoo bench your-model.rkllm` and open a",
@@ -162,18 +164,21 @@ def render(results):
         sha = rows[0]["model"]["sha256"]
         lines += ["## %s" % _cell(name), "", "SHA-256 `%s`" % sha[:16] + "…", "",
                   "| Board | Chip | Runtime | NPU driver | Clocks | Chat: generate tok/s | Long prompt: prefill tok/s"
-                  " | NPU busy | Memory (MB) | Load (s) | Date | Report |",
-                  "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+                  " | NPU busy | Peak temp | Memory (MB) | Load (s) | Date | Report |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for r in rows:
             chat = r["workloads"].get("chat") or {}
             longp = r["workloads"].get("long-prompt") or {}
             mem = max([m for m in (chat.get("memory_mb"), longp.get("memory_mb")) if m is not None] or [None])
             src = "[link](%s)" % r["source"] if r.get("source", "") and r["source"].startswith("https://") else "—"
             npu = (chat.get("npu_load") or {}).get("npu_mean")
+            peak = max([x for x in ((chat.get("npu_load") or {}).get("temp_peak_c"),
+                                    (longp.get("npu_load") or {}).get("temp_peak_c")) if x is not None] or [None])
             lines.append("| %s |" % " | ".join(_cell(x) for x in (
                 r.get("board"), r["chip"], r["runtime"], r.get("npu_driver"), _pinned(r),
                 chat.get("generate_tps"), longp.get("prefill_tps"),
-                "%.0f%%" % npu if npu is not None else None, mem, r.get("load_s"),
+                "%.0f%%" % npu if npu is not None else None,
+                "%.0f °C" % peak if peak is not None else None, mem, r.get("load_s"),
                 (r.get("date") or "")[:10])) + " %s |" % src)
         lines.append("")
     return "\n".join(lines)

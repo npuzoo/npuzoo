@@ -70,8 +70,9 @@ def test_main_writes_both_files(tmp_path, monkeypatch):
 def test_npu_load_is_kept_and_shown():
     r = report()
     r["workloads"]["chat"]["npu_load"] = {"samples": 30, "npu_mean": 41.2, "npu_max": 66, "cpu_busy": 18.0,
-                                          "source": "/sys/kernel/debug/rknpu/load"}
+                                          "temp_peak_c": 66.4, "source": "/sys/kernel/debug/rknpu/load"}
     c = cb.clean(r)
-    assert c["workloads"]["chat"]["npu_load"] == {"samples": 30, "npu_mean": 41.2, "npu_max": 66, "cpu_busy": 18.0}
-    assert "| 41% |" in cb.render([c])
+    assert c["workloads"]["chat"]["npu_load"] == {"samples": 30, "npu_mean": 41.2, "npu_max": 66, "cpu_busy": 18.0,
+                                                  "temp_start_c": None, "temp_peak_c": 66.4}
+    assert "| 41% | 66 °C |" in cb.render([c])
     assert "| — |" in cb.render([cb.clean(report())])
