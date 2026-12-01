@@ -65,3 +65,13 @@ def test_main_writes_both_files(tmp_path, monkeypatch):
     monkeypatch.setenv("BODY", "nothing")
     assert cb.main(["--issue-body-env", "BODY", "--results", str(res), "--md", str(md)]) == 1
     assert len(json.loads(res.read_text())["results"]) == 1
+
+
+def test_npu_load_is_kept_and_shown():
+    r = report()
+    r["workloads"]["chat"]["npu_load"] = {"samples": 30, "npu_mean": 41.2, "npu_max": 66, "cpu_busy": 18.0,
+                                          "source": "/sys/kernel/debug/rknpu/load"}
+    c = cb.clean(r)
+    assert c["workloads"]["chat"]["npu_load"] == {"samples": 30, "npu_mean": 41.2, "npu_max": 66, "cpu_busy": 18.0}
+    assert "| 41% |" in cb.render([c])
+    assert "| — |" in cb.render([cb.clean(report())])

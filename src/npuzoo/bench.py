@@ -6,6 +6,9 @@ retrieval and long context feel like). Each runs once to warm up and then
 REPEATS times; the median is reported. Numbers are the runtime's own
 counters (RKLLMPerfStat), with the clock governors recorded next to them,
 because vendor figures are measured with clocks pinned and yours may not be.
+While each run generates, the NPU driver's own load counter is sampled
+(npuload.py): a run that leaves the NPU idle did not run on the NPU, and the
+report says so.
 
 The JSON it writes is meant to be shared: paste it into the benchmark issue
 form so the next person with the same board sees real numbers.
@@ -21,6 +24,7 @@ import time
 from . import __version__
 from .rkllm_rt import tokens_per_second, RuntimeError_
 from .runner import open_session, SetupError
+from . import npuload
 
 SHORT = "Write a detailed story about a lighthouse keeper who finds a message in a bottle."
 # about 500 tokens of neutral text, the same on every run
@@ -59,17 +63,20 @@ def summarise(perfs):
     }
 
 
-def run_workloads(session, repeats=3, out=sys.stdout):
+def run_workloads(session, repeats=3, out=sys.stdout, sample_interval=0.1):
     results = {}
     for w in WORKLOADS:
-        perfs = []
+        perfs, loads = [], []
         for i in range(repeats + 1):            # the first run warms up and is not counted
-            res = session.generate(w["prompt"], max_new_tokens=w["max_new_tokens"])
+            with npuload.Sampler(interval=sample_interval) as sampler:
+                res = session.generate(w["prompt"], max_new_tokens=w["max_new_tokens"])
             if i:
                 perfs.append(res["perf"])
+                loads.append(sampler.summary)
             out.write(".")
             out.flush()
         results[w["name"]] = summarise(perfs)
+        results[w["name"]]["npu_load"] = npuload.merge(loads)
     out.write("\n")
     return results
 
@@ -104,9 +111,18 @@ def cmd_bench(model, repeats=3, lib_path=None, force=False, context=4096, out_pa
     finally:
         session.close()
     rep = report(meta, results, meta["model"], file_digest(meta["model"]))
-    print("\n%-12s %14s %14s %10s" % ("WORKLOAD", "PREFILL tok/s", "GENERATE tok/s", "MEMORY"))
+    print("\n%-12s %14s %14s %10s %10s" % ("WORKLOAD", "PREFILL tok/s", "GENERATE tok/s", "MEMORY", "NPU BUSY"))
     for name, r in results.items():
-        print("%-12s %14s %14s %8s MB" % (name, r["prefill_tps"], r["generate_tps"], r["memory_mb"]))
+        load = r.get("npu_load") or {}
+        busy = "%.0f%%" % load["npu_mean"] if "npu_mean" in load else "—"
+        print("%-12s %14s %14s %8s MB %10s" % (name, r["prefill_tps"], r["generate_tps"], r["memory_mb"], busy))
+    loads = [r.get("npu_load") for r in results.values()]
+    problems = [npuload.verdict(x) for x in loads]
+    for p in sorted(set(x for x in problems if x)):
+        print("\n✗ %s" % p)
+    unread = next((x["error"] for x in loads if x and x.get("error")), None)
+    if unread:
+        print("\nNPU load not recorded: %s." % unread)
     gov = meta.get("governor") or "?"
     if "performance" not in gov:
         print("\nClocks are not pinned (CPU governor %s): these are everyday numbers. Rockchip's published"

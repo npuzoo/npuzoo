@@ -28,6 +28,7 @@ from .doctor import collect, _find_lib, _lib_version
 from .inspect import inspect_file, INSPECT_ICON
 from .rkllm_rt import Session, profile_for, tokens_per_second, RuntimeError_, CPU_BIG, CPU_LITTLE
 from .models import family_for_name
+from . import npuload
 from .reply import (ReplyStream, split_reply, split_thinking, calls_key, arguments_json, arguments_dict,
                     opens_thinking)
 
@@ -103,13 +104,18 @@ def open_session(model, lib_path=None, force=False, context=4096, max_new_tokens
                "profile": profile, "load_s": round(load_s, 2)}
 
 
-def perf_line(perf, meta=None):
+def perf_line(perf, meta=None, load=None):
     pre, gen = tokens_per_second(perf)
     if not perf:
         return "(the runtime reported no timings)"
     line = "prefill %s tok/s (%d tokens) · generate %s tok/s (%d tokens) · %.0f MB" % (
         pre if pre is not None else "?", perf["prefill_tokens"], gen if gen is not None else "?",
         perf["generate_tokens"], perf["memory_mb"])
+    if load and "npu_mean" in load:
+        line += " · " + npuload.describe(load)
+    warning = npuload.verdict(load)
+    if warning:
+        line += "\n✗ " + warning
     if meta and meta.get("governor") and "performance" not in meta["governor"]:
         line += " · clocks not pinned (governor %s): everyday numbers, not vendor-benchmark ones" % meta["governor"]
     return line
@@ -125,13 +131,17 @@ def cmd_run(model, prompt=None, lib_path=None, force=False, context=4096, max_ne
         return 1
     try:
         if prompt is not None:
-            res = session.generate(prompt, enable_thinking=think,
-                                   on_text=None if as_json else (lambda t: (sys.stdout.write(t), sys.stdout.flush())))
+            with npuload.Sampler() as sampler:
+                res = session.generate(prompt, enable_thinking=think,
+                                       on_text=None if as_json else (lambda t: (sys.stdout.write(t), sys.stdout.flush())))
             if as_json:
                 pre, gen = tokens_per_second(res["perf"])
-                print(json.dumps(dict(res, prefill_tps=pre, generate_tps=gen, **meta), ensure_ascii=False, indent=2))
+                print(json.dumps(dict(res, prefill_tps=pre, generate_tps=gen, npu_load=sampler.summary, **meta),
+                                 ensure_ascii=False, indent=2))
             else:
-                print("\n\n" + perf_line(res["perf"], meta))
+                print("\n\n" + perf_line(res["perf"], meta, sampler.summary))
+                if sampler.summary.get("error"):
+                    print("(NPU load not recorded: %s)" % sampler.summary["error"])
             return 0
         print("Type a message; an empty line or Ctrl-D quits. /reset forgets the conversation.\n")
         while True:
@@ -145,9 +155,10 @@ def cmd_run(model, prompt=None, lib_path=None, force=False, context=4096, max_ne
                 session.clear_history()
                 print("(conversation cleared)")
                 continue
-            res = session.generate(line, enable_thinking=think, keep_history=True,
-                                   on_text=lambda t: (sys.stdout.write(t), sys.stdout.flush()))
-            print("\n  [%s]\n" % perf_line(res["perf"], meta))
+            with npuload.Sampler() as sampler:
+                res = session.generate(line, enable_thinking=think, keep_history=True,
+                                       on_text=lambda t: (sys.stdout.write(t), sys.stdout.flush()))
+            print("\n  [%s]\n" % perf_line(res["perf"], meta, sampler.summary))
         return 0
     except RuntimeError_ as e:
         print("\n✗ %s" % e)

@@ -5,7 +5,9 @@ Results people measured with `npuzoo bench` on their own boards and shared
 workloads, the runtime's own counters, the median of three runs after a
 warm-up. Rows are not ranked. Clocks matter: Rockchip's published figures
 are measured with the clocks pinned, so compare a pinned row only with
-another pinned row.
+another pinned row. NPU busy is the NPU driver's own load counter during
+the chat runs (recorded when bench runs with sudo); near 0% means the
+model did not run on the NPU.
 
 Raw data: [bench/results.json](../bench/results.json). To add yours, run
 `npuzoo bench your-model.rkllm` and open a

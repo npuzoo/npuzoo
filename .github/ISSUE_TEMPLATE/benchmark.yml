@@ -10,7 +10,7 @@ body:
         driver and runtime versions, the model file's name, size and SHA-256, and the timings.
         真机真数据是这个项目的意义。JSON 里没有个人信息：只有板子、内核、驱动和运行时版本，模型文件名、大小、SHA-256 和测速结果。
 
-        `npuzoo bench your-model.rkllm`
+        `sudo $(which npuzoo) bench your-model.rkllm` — with sudo, so the NPU load is recorded too. 用 sudo 运行，才能记录 NPU 负载。
   - type: textarea
     id: json
     attributes:

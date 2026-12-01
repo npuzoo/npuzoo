@@ -14,6 +14,7 @@ src/npuzoo/
   inspect.py        npuzoo inspect：模型文件拷到板子前先查一遍能不能加载
   rkllm_rt.py       librkllmrt.so 的 ctypes 绑定，两套结构体布局（1.2.1–1.2.3、1.3.x），照官方头文件写
   convert.py        npuzoo convert：x86 电脑上转换一个模型；转换前查工具版本、模型家族和内存，失败日志自动走 explain
+  npuload.py        测速时采样驱动的 NPU 负载（/sys/kernel/debug/rknpu/load）和 CPU 占用；整轮都低于 5% 就判定没在 NPU 上跑
   bench.py          npuzoo bench：固定两组测试（对话、长提示），预热一次后取中位数，记录调频器，输出可分享的 JSON
   runner.py         npuzoo run / serve：上板前先 inspect；serve 同时提供 OpenAI（/v1）和 Ollama（/api）接口，多轮对话映射到运行时的历史
   pc.py             npuzoo doctor --pc：检查用来转换模型的 x86 电脑（工具版本、Python、依赖锁定、内存够转多大的模型）
@@ -65,6 +66,7 @@ python tools/build_standalone.py   # 改了 src 之后重新生成单文件版
 ## 板子到手那天
 
 0. 先验证 `npuzoo run`：`npuzoo run some.rkllm -p "你好"`，看能否加载、出字、打印速度；再起 `npuzoo serve`，用 curl 调 /v1/chat/completions 和 /api/chat；最后在 Home Assistant 里添加 Ollama 集成，地址填 http://板子IP:8080，看能否对话。
+   NPU 负载：用 sudo 跑一次 `npuzoo bench`，确认报告里有 NPU busy；RK3576 应是两个核（Core0、Core1）。再故意用 CPU 跑一次（比如不加载 NPU 驱动），确认会被标成「没在 NPU 上跑」。
    工具调用要专门验证三件事（都只按瑞芯微 server demo 的用法写的，没上板验证过）：
    a) 打开 HA 的「控制 Home Assistant」，说「打开厨房灯」，看模型输出的 <tool_call> 能否被解析、HA 能否执行；
    b) 工具结果以 role="tool"、内容为 JSON 数组送回运行时后，模型能否接着回答；

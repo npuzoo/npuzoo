@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1 — 2026-12-01
+
+- Is it really running on the NPU? `npuzoo bench` and `npuzoo run` sample the
+  NPU driver's own per-core load counter (`/sys/kernel/debug/rknpu/load`)
+  while the model generates, and the CPU's busy time over the same moments.
+  A run that leaves the NPU below 5% the whole time is flagged as not having
+  run on the NPU. The counter is root-only on most images; without root the
+  report says the load was not recorded instead of guessing. Bench reports
+  carry the numbers, and docs/benchmarks.md shows them in an "NPU busy"
+  column. Not yet run on a board.
+
 ## 0.2.0 — 2026-11-17
 
 Everything here works without a board except where it says otherwise.
