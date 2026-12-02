@@ -11,11 +11,13 @@
    "runs_with_npuzoo_run": true,
    "family": "qwen3",
    "rkllm_since": "1.2.1",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 751632384,
+   "architectures": [
+    "Qwen3ForCausalLM"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -136,11 +138,13 @@
    "runs_with_npuzoo_run": true,
    "family": "qwen3",
    "rkllm_since": "1.2.1",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 2031739904,
+   "architectures": [
+    "Qwen3ForCausalLM"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -261,11 +265,13 @@
    "runs_with_npuzoo_run": true,
    "family": "qwen3",
    "rkllm_since": "1.2.1",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 4022468096,
+   "architectures": [
+    "Qwen3ForCausalLM"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -332,11 +338,13 @@
    "runs_with_npuzoo_run": true,
    "family": "qwen3",
    "rkllm_since": "1.2.1",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 8190735360,
+   "architectures": [
+    "Qwen3ForCausalLM"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -380,11 +388,13 @@
    "runs_with_npuzoo_run": true,
    "family": "qwen3.5",
    "rkllm_since": "1.3.0",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 873438784,
+   "architectures": [
+    "Qwen3_5ForConditionalGeneration"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -481,11 +491,13 @@
    "runs_with_npuzoo_run": true,
    "family": "qwen3.5",
    "rkllm_since": "1.3.0",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 2274069824,
+   "architectures": [
+    "Qwen3_5ForConditionalGeneration"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -533,11 +545,13 @@
    "runs_with_npuzoo_run": true,
    "family": "qwen3.5",
    "rkllm_since": "1.3.0",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 4659865088,
+   "architectures": [
+    "Qwen3_5ForConditionalGeneration"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -585,11 +599,13 @@
    "runs_with_npuzoo_run": true,
    "family": "qwen2",
    "rkllm_since": "1.0.0",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 1543714304,
+   "architectures": [
+    "Qwen2ForCausalLM"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -710,11 +726,13 @@
    "runs_with_npuzoo_run": true,
    "family": "llama",
    "rkllm_since": "1.0.0",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 1711376384,
+   "architectures": [
+    "LlamaForCausalLM"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -811,11 +829,13 @@
    "runs_with_npuzoo_run": true,
    "family": "smollm3",
    "rkllm_since": "1.3.0",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 3075098624,
+   "architectures": [
+    "SmolLM3ForCausalLM"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -843,11 +863,13 @@
    "runs_with_npuzoo_run": true,
    "family": "minicpm4",
    "rkllm_since": "1.2.1",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 433873920,
+   "architectures": [
+    "MiniCPMForCausalLM"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -944,11 +966,13 @@
    "runs_with_npuzoo_run": true,
    "family": "gemma3",
    "rkllm_since": "1.2.0",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "gemma",
+   "redistribute": "conditions",
+   "params": 999885952,
+   "architectures": [
+    "Gemma3ForCausalLM"
+   ],
+   "gated": true,
    "status": "candidate",
    "targets": [
     {
@@ -976,11 +1000,13 @@
    "runs_with_npuzoo_run": true,
    "family": "gemma4",
    "rkllm_since": "1.3.0",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 5123178051,
+   "architectures": [
+    "Gemma4ForConditionalGeneration"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -1041,13 +1067,15 @@
    "task": "reasoning",
    "backend": "rkllm",
    "runs_with_npuzoo_run": true,
-   "family": "qwen",
+   "family": "qwen2",
    "rkllm_since": "1.0.0",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "mit",
+   "redistribute": "yes",
+   "params": 1777088000,
+   "architectures": [
+    "Qwen2ForCausalLM"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -1185,13 +1213,15 @@
    "task": "reasoning",
    "backend": "rkllm",
    "runs_with_npuzoo_run": true,
-   "family": "qwen",
+   "family": "qwen2",
    "rkllm_since": "1.0.0",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "mit",
+   "redistribute": "yes",
+   "params": 7615616512,
+   "architectures": [
+    "Qwen2ForCausalLM"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -1254,11 +1284,13 @@
    "runs_with_npuzoo_run": false,
    "family": "qwen3-vl",
    "rkllm_since": "1.2.3",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 2127532032,
+   "architectures": [
+    "Qwen3VLForConditionalGeneration"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -1340,11 +1372,13 @@
    "runs_with_npuzoo_run": false,
    "family": "qwen3-vl",
    "rkllm_since": "1.2.3",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 4437815808,
+   "architectures": [
+    "Qwen3VLForConditionalGeneration"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -1403,11 +1437,13 @@
    "runs_with_npuzoo_run": false,
    "family": "internvl3.5",
    "rkllm_since": "1.2.3",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 1060897792,
+   "architectures": [
+    "InternVLChatModel"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -1431,11 +1467,13 @@
    "runs_with_npuzoo_run": false,
    "family": "deepseek-ocr",
    "rkllm_since": "1.2.3",
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "mit",
+   "redistribute": "yes",
+   "params": 3336106240,
+   "architectures": [
+    "DeepseekOCRForCausalLM"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
@@ -1455,11 +1493,13 @@
    "runs_with_npuzoo_run": false,
    "family": null,
    "rkllm_since": null,
-   "license": null,
-   "redistribute": "unknown",
-   "params": null,
-   "architectures": null,
-   "gated": null,
+   "license": "apache-2.0",
+   "redistribute": "yes",
+   "params": 938008576,
+   "architectures": [
+    "Qwen3ASRForConditionalGeneration"
+   ],
+   "gated": false,
    "status": "candidate",
    "targets": [
     {
