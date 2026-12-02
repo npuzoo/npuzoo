@@ -1,5 +1,9 @@
 """npuzoo registry — package index, pull, list.
 
+Since 0.3 the default is the release manifest (schema 2, see manifest.py):
+pull picks a file by chip, weight format and runtime version. An index with
+schema 1, given with --index or NPUZOO_INDEX, still works the old way below.
+
 v0.1: index is a JSON file (local path or URL). Hosted registry later keeps
 the same schema, served from registry.npuzoo.dev. Weights live on HF/S3; the
 index stores URLs + sha256, so the registry stays tiny and auditable.
@@ -54,8 +58,21 @@ def _match(pkg, chip):
     return chip is None or pkg.get("chip") in (chip, "any")
 
 
-def cmd_list(index_src):
+def _legacy_or_manifest(index_src):
+    """(index, where, is_manifest). No --index and no NPUZOO_INDEX: the release manifest."""
+    index_src = index_src or os.environ.get("NPUZOO_INDEX")
+    if index_src is None:
+        return None, None, True
     idx, src = _load_index(index_src)
+    return idx, src, (idx.get("schema") or 1) >= 2
+
+
+def cmd_list(index_src, board=None, runtime=None, refresh=False, as_json=False):
+    idx, src, is_manifest = _legacy_or_manifest(index_src)
+    if is_manifest:
+        from .manifest import cmd_list as list_manifest
+        return list_manifest(board=board, runtime=runtime, refresh=refresh, as_json=as_json,
+                             manifest=idx, where=src)
     chip = collect().get("chip")
     rows = [p for p in idx.get("packages", []) if _match(p, chip)]
     if not rows:
@@ -82,8 +99,13 @@ def _sha256(path):
     return h.hexdigest()
 
 
-def cmd_pull(name, index_src):
-    idx, _ = _load_index(index_src)
+def cmd_pull(name, index_src, board=None, runtime=None, source=None, dest=None,
+             dry_run=False, refresh=False, force=False):
+    idx, src, is_manifest = _legacy_or_manifest(index_src)
+    if is_manifest:
+        from .manifest import cmd_pull as pull_manifest
+        return pull_manifest(name, board=board, runtime=runtime, source=source, dest=dest, dry_run=dry_run,
+                             refresh=refresh, force=force, manifest=idx, where=src)
     pkg = next((p for p in idx.get("packages", []) if p["name"] == name), None)
     if not pkg:
         print(f"Package '{name}' not found. Try: npuzoo list")

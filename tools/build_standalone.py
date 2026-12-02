@@ -43,7 +43,7 @@ FOOTER = '''
 def _main(argv):
     # people pipe this into head/less; a closed pipe is not an error
     try:
-        return _run(argv)
+        return _cli(argv)
     except BrokenPipeError:
         try:
             sys.stdout.close()
@@ -54,7 +54,7 @@ def _main(argv):
         return 130
 
 
-def _run(argv):
+def _cli(argv):
     argv = list(argv)
     if "--help" in argv or "-h" in argv:
         print(__doc__ or "")
@@ -122,10 +122,12 @@ def check(bundled):
 
     # a later module silently shadowing an earlier module's global is how this
     # bundle broke the first time (explain.ICON ate doctor.ICON)
+    # the footer counts too: its _run once shadowed doctor._run, so the plain
+    # board check recursed into itself the moment ldconfig was needed
     seen, clash = {}, []
     offset = 0
-    for name in MODULES:
-        mod = ast.parse((SRC / (name + ".py")).read_text())
+    for name in MODULES + ["footer"]:
+        mod = ast.parse(FOOTER if name == "footer" else (SRC / (name + ".py")).read_text())
         for node in mod.body:
             targets = []
             if isinstance(node, ast.Assign):

@@ -1,0 +1,60 @@
+name: release
+
+# A tag vX.Y.Z publishes a GitHub release with the standalone doctor attached,
+# so the one-liner people run has a fixed, countable address:
+#   https://github.com/npuzoo/npuzoo/releases/latest/download/npuzoo-doctor.py
+# (GitHub counts downloads of release assets; raw.githubusercontent.com does not.)
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  doctor:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: the tag matches the package version
+        run: |
+          v=$(python -c "import re; print(re.search(r'__version__ = \"(.+?)\"', open('src/npuzoo/__init__.py').read()).group(1))")
+          test "v$v" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME but package is $v"; exit 1; }
+
+      - name: the standalone script is current and runs
+        run: |
+          python tools/build_standalone.py
+          git diff --exit-code standalone/npuzoo-doctor.py
+          python standalone/npuzoo-doctor.py --demo
+          code=0; python standalone/npuzoo-doctor.py > /tmp/out.txt 2>&1 || code=$?
+          cat /tmp/out.txt; test "$code" -le 1; ! grep -q Traceback /tmp/out.txt
+
+      - name: checksum and release notes
+        run: |
+          cd standalone && sha256sum npuzoo-doctor.py > npuzoo-doctor.py.sha256 && cd ..
+          python - <<'PY'
+          import os, re
+          v = os.environ["GITHUB_REF_NAME"][1:]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(r"^## %s\b.*?$(.*?)(?=^## |\Z)" % re.escape(v), text, re.S | re.M)
+          body = (m.group(1).strip() if m else "See CHANGELOG.md.")
+          body += ("\n\n### Check a board, nothing to install\n\n"
+                   "```\ncurl -fsSL https://github.com/npuzoo/npuzoo/releases/latest/download/npuzoo-doctor.py | python3\n```\n")
+          open("/tmp/notes.md", "w", encoding="utf-8").write(body)
+          PY
+
+      - name: publish the release (or refresh its files)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files="standalone/npuzoo-doctor.py standalone/npuzoo-doctor.py.sha256"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" $files --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" $files --title "npuzoo $GITHUB_REF_NAME" --notes-file /tmp/notes.md --latest
+          fi

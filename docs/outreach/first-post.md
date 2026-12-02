@@ -30,7 +30,7 @@ Body:
 > single file with no dependencies:
 >
 > ```
-> curl -fsSL https://raw.githubusercontent.com/npuzoo/npuzoo/main/standalone/npuzoo-doctor.py | python3
+> curl -fsSL https://github.com/npuzoo/npuzoo/releases/latest/download/npuzoo-doctor.py | python3
 > ```
 >
 > It reads `/proc`, `/sys` and your `librkllmrt.so` / `librknnrt.so`, and prints

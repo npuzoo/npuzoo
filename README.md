@@ -17,7 +17,7 @@ $ npuzoo explain err.log  # paste a failing RKLLM/RKNN log, get the actual cause
 $ npuzoo inspect m.rkllm  # before copying: is it really a model, for this chip, for this runtime?
 $ npuzoo find qwen3 1.7b  # community .rkllm files (Hugging Face, ModelScope) that fit YOUR board and runtime
 $ npuzoo support qwen3    # which RKLLM release added it (toolkit AND runtime), from Rockchip's changelog
-$ npuzoo pull qwen3-1.7b  # a model converted & verified for YOUR board and YOUR runtime
+$ npuzoo pull qwen3-1.7b  # the one file that fits YOUR chip and YOUR runtime (npuzoo list shows them)
 $ npuzoo run m.rkllm      # chat on the NPU; prints prefill/generate tok/s from the runtime itself
 $ npuzoo serve m.rkllm    # OpenAI and Ollama APIs on :8080 — Home Assistant, Open WebUI, openai clients
 $ npuzoo bench m.rkllm    # the same two workloads on every board, and is it really on the NPU? → docs/benchmarks.md
@@ -40,8 +40,12 @@ Runtime version is not in this log, but it is at least 1.2.2:
 ## Check your board right now — nothing to install
 
 ```
-curl -fsSL https://raw.githubusercontent.com/npuzoo/npuzoo/main/standalone/npuzoo-doctor.py | python3
+curl -fsSL https://github.com/npuzoo/npuzoo/releases/latest/download/npuzoo-doctor.py | python3
 ```
+
+That is the copy attached to the latest release (its SHA-256 sits beside it as
+`npuzoo-doctor.py.sha256`). The one on `main`, with whatever landed since, is
+`https://raw.githubusercontent.com/npuzoo/npuzoo/main/standalone/npuzoo-doctor.py`.
 
 One file, no dependencies, Python 3.6+. It reads `/proc`, `/sys` and your
 runtime `.so` files and prints what is wrong and how to fix it. It sends

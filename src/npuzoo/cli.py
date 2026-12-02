@@ -32,11 +32,23 @@ def _main(argv=None):
     d.add_argument("--demo", action="store_true", help="simulate a board (for development off-board)")
     d.add_argument("--pc", action="store_true", help="check the x86 PC you convert models on instead")
 
-    pull = sub.add_parser("pull", help="download a verified model package for this board")
-    pull.add_argument("name", help="package name, e.g. qwen3-1.7b")
-    pull.add_argument("--index", default=None, help="registry index URL or local path (default: built-in)")
+    pull = sub.add_parser("pull", help="download the model file that fits this board's chip and runtime")
+    pull.add_argument("name", help="model name, e.g. qwen3-1.7b (see: npuzoo list)")
+    pull.add_argument("--board", help="chip, e.g. rk3588 (auto-detected on a board)")
+    pull.add_argument("--runtime", help="librkllmrt version, e.g. 1.2.3 (auto-detected on a board)")
+    pull.add_argument("--source", choices=["huggingface", "modelscope"],
+                      help="site to download from first (default: Hugging Face; or set NPUZOO_SOURCE)")
+    pull.add_argument("--dir", default=None, help="where to save (default: ~/.npuzoo/models/NAME)")
+    pull.add_argument("--dry-run", action="store_true", help="show which file would be downloaded, and stop")
+    pull.add_argument("--refresh", action="store_true", help="fetch the manifest again even if cached today")
+    pull.add_argument("--force", action="store_true", help="download even if npuzoo run cannot use it yet")
+    pull.add_argument("--index", default=None, help="manifest or legacy index, URL or local path")
 
-    ls = sub.add_parser("list", help="list packages available for this board")
+    ls = sub.add_parser("list", help="list the models npuzoo publishes, and which file fits this board")
+    ls.add_argument("--board", help="chip, e.g. rk3588 (auto-detected on a board)")
+    ls.add_argument("--runtime", help="librkllmrt version (auto-detected on a board)")
+    ls.add_argument("--refresh", action="store_true", help="fetch the manifest again even if cached today")
+    ls.add_argument("--json", action="store_true", help="machine-readable output")
     ls.add_argument("--index", default=None)
 
     def model_opts(sp):
@@ -123,10 +135,12 @@ def _main(argv=None):
         return run_doctor(as_json=args.json, demo=args.demo)
     if args.cmd == "pull":
         from .registry import cmd_pull
-        return cmd_pull(args.name, args.index)
+        return cmd_pull(args.name, args.index, board=args.board, runtime=args.runtime, source=args.source,
+                        dest=args.dir, dry_run=args.dry_run, refresh=args.refresh, force=args.force)
     if args.cmd == "list":
         from .registry import cmd_list
-        return cmd_list(args.index)
+        return cmd_list(args.index, board=args.board, runtime=args.runtime, refresh=args.refresh,
+                        as_json=args.json)
     if args.cmd == "explain":
         from .explain import cmd_explain
         return cmd_explain(args.logfile)

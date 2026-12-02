@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.2.2 — 2026-12-02
+
+- `npuzoo pull NAME` picks the one file that fits this board. It reads the
+  chip from the device tree and the runtime from librkllmrt, and chooses from
+  the release manifest (`index/manifest.json`, schema 2): builds keyed by
+  chip, weight format and toolkit version. It never picks a file made by a
+  newer toolkit than the runtime, prefers the runtime's own release line, says
+  why when nothing fits (wrong chip, runtime too old for the model family or
+  for every build), downloads from Hugging Face or ModelScope with resume,
+  checks size and SHA-256, and runs inspect. `--board`, `--runtime`,
+  `--source`, `--dry-run`. RK3588S boards get RK3588 builds.
+- `npuzoo list` shows the manifest's models and which file fits this board.
+- The manifest starts with 20 candidate models (`index/candidates.json`).
+  Their licence, parameter count and architecture are fetched from the
+  Hugging Face API in CI. Until our own conversions are published, a build
+  may point at a community file whose name says it fits; those are marked
+  `origin: community`, `verified: false`, and pull says so before
+  downloading.
+- Chip detection reads the `rockchip,<soc>` entry of the device tree's
+  `compatible` list (also from `/sys/firmware/devicetree/base`). An RK3588S
+  board was reported as RK3588 before. `doctor --json` shows the list.
+- Fixed: the standalone doctor recursed until it crashed on any board where
+  a runtime library was not in the usual folders — its command-line `_run`
+  shadowed doctor's own. The bundler now checks its footer for clashes too,
+  and CI runs the plain check, not only `--demo`.
+- Fixed: the wheel did not include `src/npuzoo/data/*.json`, so a pip
+  install had no runtime fingerprints.
+- The doctor's advice for a missing librkllmrt no longer says pull installs
+  it; it says where Rockchip ships it.
+- Releases: a tag publishes a GitHub release with the standalone doctor
+  attached (`releases/latest/download/npuzoo-doctor.py`, download counts
+  visible), and builds the PyPI package. Uploading to PyPI waits for the
+  maintainer to set up Trusted Publishing (`docs/releasing.md`).
+
 ## 0.2.1 — 2026-12-01
 
 - Is it really running on the NPU? `npuzoo bench` and `npuzoo run` sample the

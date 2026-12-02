@@ -62,6 +62,9 @@ jobs:
           cp standalone/npuzoo-doctor.py /tmp/d.py
           cd /tmp
           python d.py --demo
+          # the plain check, as people run it: exit 1 (no NPU on a runner) is fine, a crash is not
+          code=0; python d.py > out.txt 2>&1 || code=$?
+          cat out.txt; test "$code" -le 1; ! grep -q Traceback out.txt
           # explain exits 1 when it finds a blocker: check the code, not just the text
           code=0
           printf 'E rkllm: Failed to allocate buffer for kv cache\n' | python d.py --explain > out.txt || code=$?

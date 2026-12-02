@@ -15,7 +15,7 @@ $ npuzoo explain err.log  # 贴一段 RKLLM/RKNN 报错日志，告诉你真正�
 $ npuzoo inspect m.rkllm  # 拷到板子之前：这真的是模型吗？芯片对吗？运行时版本对吗？
 $ npuzoo find qwen3 1.7b  # 搜别人转好的 .rkllm 模型（Hugging Face 和魔搭），只显示你这块板子、这个运行时能用的
 $ npuzoo support qwen3    # 这个模型从 RKLLM 哪个版本开始支持（工具和运行时都要这个版本以上）
-$ npuzoo pull qwen3-1.7b  # 下载为你的板子、你的运行时转换并验证过的模型包（制作中）
+$ npuzoo pull qwen3-1.7b  # 按你的芯片和运行时版本，自动选出能加载的那一个文件（npuzoo list 列出全部）
 $ npuzoo run m.rkllm      # 在 NPU 上对话，结束后显示运行时自己统计的预填充、生成速度
 $ npuzoo serve m.rkllm    # 提供 OpenAI 和 Ollama 兼容接口（:8080），Home Assistant、Open WebUI 等可直接接入
 $ npuzoo bench m.rkllm    # 每块板子都跑同样两组测试，并检查是不是真的跑在 NPU 上；结果汇总在 docs/benchmarks.md
@@ -30,8 +30,11 @@ $ npuzoo convert Qwen/Qwen3-1.7B --chip rk3588        # 检查、校准、转换
 ## 不用安装，现在就体检
 
 ```
-curl -fsSL https://raw.githubusercontent.com/npuzoo/npuzoo/main/standalone/npuzoo-doctor.py | python3
+curl -fsSL https://github.com/npuzoo/npuzoo/releases/latest/download/npuzoo-doctor.py | python3
 ```
+
+这是最新发布版附带的那份（旁边的 `npuzoo-doctor.py.sha256` 是它的校验和）。想用 `main` 上最新的，换成
+`https://raw.githubusercontent.com/npuzoo/npuzoo/main/standalone/npuzoo-doctor.py`。
 
 一个文件，没有依赖。只读 `/proc`、`/sys` 和运行时 `.so` 文件，不往任何地方发数据。
 GitHub 访问慢的话，先把这个文件下载到板子上再运行，效果一样。

@@ -1,14 +1,15 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "npuzoo"
-version = "0.2.1"
+version = "0.2.2"
 description = "Run AI models on NPU single-board computers. One command."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{ name = "npuzoo contributors" }]
 keywords = ["npu", "rk3588", "rk3576", "rockchip", "rkllm", "rknn", "edge-ai", "sbc"]
 dependencies = []

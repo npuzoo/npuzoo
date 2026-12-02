@@ -670,10 +670,36 @@ def _fits(mem_gb):
     return "about %.0fB" % max(1, usable / 1.45)
 
 
+def compatible_list(raw):
+    """The device tree 'compatible' property: NUL-separated, most specific first."""
+    return [c.strip().lower() for c in (raw or "").split("\x00") if c.strip()]
+
+
+def detect_chip(compatible=None, board=None):
+    """SoC of this board, from the device tree.
+
+    'radxa,rock-5b-plus\0rockchip,rk3588' -> 'rk3588'. The 'rockchip,<soc>'
+    entry decides; failing that, a chip name anywhere in the list or the board
+    model, longest name first so RK3588S is not read as RK3588. Shared by
+    doctor, pull, find and run, so they all agree on what board this is.
+    """
+    entries = compatible_list(compatible) if isinstance(compatible, (str, type(None))) else list(compatible)
+    for c in entries:
+        vendor, _, name = c.partition(",")
+        if vendor == "rockchip" and name in RK_CHIPS:
+            return name
+    hay = " ".join(entries + [(board or "").lower()])
+    for name in sorted(RK_CHIPS, key=len, reverse=True):
+        if name in hay:
+            return name
+    return None
+
+
 def collect(demo=False):
     if demo:
         return {
-            "board": "Orange Pi 5 Plus", "chip": "rk3588", "os": "Armbian 24.11 (noble)",
+            "board": "Orange Pi 5 Plus", "chip": "rk3588", "compatible": ["xunlong,orangepi-5-plus", "rockchip,rk3588"],
+            "os": "Armbian 24.11 (noble)",
             "kernel": "6.1.75-vendor-rk35xx", "mem_gb": 15.6,
             "npu_node": True, "npu_driver": "0.9.6", "npu_driver_error": None,
             "rknnrt": {"path": "/usr/lib/librknnrt.so", "version": "2.3.0"},
@@ -683,13 +709,10 @@ def collect(demo=False):
     info = {}
     model = _read("/proc/device-tree/model") or _read("/sys/firmware/devicetree/base/model")
     info["board"] = model if model != "__EACCES__" else None
-    compat = (_read("/proc/device-tree/compatible") or "")
-    chip = None
-    for c in RK_CHIPS:
-        if c in compat.lower() or (info["board"] and c in info["board"].lower()):
-            chip = c
-            break
-    info["chip"] = chip
+    compat = _read("/proc/device-tree/compatible") or _read("/sys/firmware/devicetree/base/compatible")
+    compat = compat if compat != "__EACCES__" else None
+    info["compatible"] = compatible_list(compat)
+    info["chip"] = detect_chip(compat, info["board"])
 
     osr = _read("/etc/os-release") or ""
     m = re.search(r'PRETTY_NAME="(.+?)"', osr)
@@ -834,7 +857,8 @@ def diagnose(info):
             + " Mismatches fail with 'load model file error' and nothing more useful.")
     else:
         add(WARN, "librkllmrt", "librkllmrt.so not found — LLM packages can't run on the NPU yet.",
-            fix="npuzoo pull installs the runtime matching each package. %s#rkllmrt" % DOC)
+            fix="Copy librkllmrt.so from Rockchip's rknn-llm release (rkllm-runtime/Linux/librkllm_api/aarch64/) "
+                "to /usr/lib — the release your models were built with. %s#rkllmrt" % DOC)
 
     cg, ng = info.get("cpu_governor"), info.get("npu_governor")
     if cg or ng:
@@ -1694,7 +1718,7 @@ def run_pc(as_json=False):
 def _main(argv):
     # people pipe this into head/less; a closed pipe is not an error
     try:
-        return _run(argv)
+        return _cli(argv)
     except BrokenPipeError:
         try:
             sys.stdout.close()
@@ -1705,7 +1729,7 @@ def _main(argv):
         return 130
 
 
-def _run(argv):
+def _cli(argv):
     argv = list(argv)
     if "--help" in argv or "-h" in argv:
         print(__doc__ or "")

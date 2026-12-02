@@ -45,3 +45,12 @@ def test_demo_and_help():
 def test_pc_mode():
     p = run(["--pc"])
     assert "rkllm-toolkit" in p.stdout and p.returncode in (0, 1)
+
+
+def test_plain_board_check_off_board():
+    # the path people actually run: no flags. Off a board it must finish with a
+    # report (exit 1: no NPU here), not a RecursionError.
+    for args in ([], ["--json"]):
+        p = run(args)
+        assert p.returncode in (0, 1), (args, p.stdout[-500:], p.stderr[-500:])
+        assert "npuzoo doctor" in p.stdout or '"checks"' in p.stdout
