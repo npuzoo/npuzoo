@@ -1,5 +1,8 @@
 # First posts — drafts
 
+<!-- Once a release exists, switch the one-liner below to the release address
+     (releases/latest/download/npuzoo-doctor.py): GitHub counts those downloads. -->
+
 Goal of the first post is **not** signups. It is twenty people pasting a
 `doctor` output, so the checks stop being guesses. Everything below is written
 to survive the obvious reply, which is *"why should I run a stranger's script?"*
@@ -30,7 +33,7 @@ Body:
 > single file with no dependencies:
 >
 > ```
-> curl -fsSL https://github.com/npuzoo/npuzoo/releases/latest/download/npuzoo-doctor.py | python3
+> curl -fsSL https://raw.githubusercontent.com/npuzoo/npuzoo/main/standalone/npuzoo-doctor.py | python3
 > ```
 >
 > It reads `/proc`, `/sys` and your `librkllmrt.so` / `librknnrt.so`, and prints

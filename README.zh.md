@@ -30,11 +30,11 @@ $ npuzoo convert Qwen/Qwen3-1.7B --chip rk3588        # 检查、校准、转换
 ## 不用安装，现在就体检
 
 ```
-curl -fsSL https://github.com/npuzoo/npuzoo/releases/latest/download/npuzoo-doctor.py | python3
+curl -fsSL https://raw.githubusercontent.com/npuzoo/npuzoo/main/standalone/npuzoo-doctor.py | python3
 ```
 
-这是最新发布版附带的那份（旁边的 `npuzoo-doctor.py.sha256` 是它的校验和）。想用 `main` 上最新的，换成
-`https://raw.githubusercontent.com/npuzoo/npuzoo/main/standalone/npuzoo-doctor.py`。
+从第一个正式发布版开始，每个发布版也附带同一个文件和它的 SHA-256：
+`https://github.com/npuzoo/npuzoo/releases/latest/download/npuzoo-doctor.py`。
 
 一个文件，没有依赖。只读 `/proc`、`/sys` 和运行时 `.so` 文件，不往任何地方发数据。
 GitHub 访问慢的话，先把这个文件下载到板子上再运行，效果一样。

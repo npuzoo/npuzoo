@@ -40,12 +40,12 @@ Runtime version is not in this log, but it is at least 1.2.2:
 ## Check your board right now — nothing to install
 
 ```
-curl -fsSL https://github.com/npuzoo/npuzoo/releases/latest/download/npuzoo-doctor.py | python3
+curl -fsSL https://raw.githubusercontent.com/npuzoo/npuzoo/main/standalone/npuzoo-doctor.py | python3
 ```
 
-That is the copy attached to the latest release (its SHA-256 sits beside it as
-`npuzoo-doctor.py.sha256`). The one on `main`, with whatever landed since, is
-`https://raw.githubusercontent.com/npuzoo/npuzoo/main/standalone/npuzoo-doctor.py`.
+From the first tagged release on, the same file is also attached to every
+release, with its SHA-256 beside it:
+`https://github.com/npuzoo/npuzoo/releases/latest/download/npuzoo-doctor.py`.
 
 One file, no dependencies, Python 3.6+. It reads `/proc`, `/sys` and your
 runtime `.so` files and prints what is wrong and how to fix it. It sends
