@@ -1,0 +1,53 @@
+name: manifest
+
+# Rebuilds the release manifest (index/manifest.json and its packaged copy):
+# which file `npuzoo pull NAME` downloads for which chip and runtime. Upstream
+# facts (licence, parameter count, architecture) come from the Hugging Face
+# API, so nothing in the manifest is typed by hand except the candidate list.
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["community index"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - index/candidates.json
+      - tools/build_manifest.py
+      - .github/workflows/manifest.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: manifest
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: fetch upstream facts and build
+        run: python tools/build_manifest.py --fetch
+
+      - name: commit it if it changed
+        run: |
+          git add index/candidates.json index/manifest.json src/npuzoo/data/manifest.json
+          if git diff --cached --quiet; then
+            echo "manifest unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh release manifest"
+          git pull --rebase origin main
+          git push origin HEAD:main

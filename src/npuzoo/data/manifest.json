@@ -1,0 +1,1475 @@
+{
+ "schema": 2,
+ "generated": "2026-11-30T16:00Z",
+ "note": "Which file `npuzoo pull` downloads for which board. Builds marked origin=community were published by other people; npuzoo links to them and has not tested them. verified=true only after a board run with a log.",
+ "models": [
+  {
+   "name": "qwen3-0.6b",
+   "upstream": "Qwen/Qwen3-0.6B",
+   "task": "chat",
+   "backend": "rkllm",
+   "runs_with_npuzoo_run": true,
+   "family": "qwen3",
+   "rkllm_since": "1.2.1",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w4a16_g128"
+    }
+   ],
+   "builds": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.2.1",
+     "file": "Qwen3-0.6B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm",
+     "bytes": 932189806,
+     "sha256": "33eaa663d464507081c1b8cb8b076b0733cf4e1df313a85f4f6ef480a93f8179",
+     "sources": {
+      "huggingface": {
+       "repo": "dulimov/Qwen3-0.6B-rk3588-1.2.1-unsloth",
+       "path": "Qwen3-0.6B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "dulimov",
+     "license": null,
+     "verified": false,
+     "verified_on": null
+    }
+   ],
+   "matrix": [
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 937450244,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 947188652,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "ok",
+     "bytes": 797178404,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 936057372,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 945102988,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "ok",
+     "bytes": 795092740,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.1.4",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "fail",
+     "bytes": null,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.1.4",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "fail",
+     "bytes": null,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.1.4",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "fail",
+     "bytes": null,
+     "date": "2026-11-17"
+    }
+   ],
+   "why": "Smallest current Qwen; the smoke test for a new board or runtime. Converts in under a minute."
+  },
+  {
+   "name": "qwen3-1.7b",
+   "upstream": "Qwen/Qwen3-1.7B",
+   "task": "chat",
+   "backend": "rkllm",
+   "runs_with_npuzoo_run": true,
+   "family": "qwen3",
+   "rkllm_since": "1.2.1",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w4a16_g128"
+    }
+   ],
+   "builds": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.2.3",
+     "file": "Qwen3-1.7B-w8a8-rk3588.rkllm",
+     "bytes": 2375021644,
+     "sha256": "52219492d52ea3ec4a7143770ab1e394fb8c339caceb4002f3c7659da3e735eb",
+     "sources": {
+      "huggingface": {
+       "repo": "GatekeeperZA/Qwen3-1.7B-RKLLM-v1.2.3",
+       "path": "Qwen3-1.7B-w8a8-rk3588.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "GatekeeperZA",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    }
+   ],
+   "matrix": [
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2376414516,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2387761388,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "ok",
+     "bytes": 1809558052,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2375021644,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2385675724,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "ok",
+     "bytes": 1807472388,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.1.4",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "fail",
+     "bytes": null,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.1.4",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "fail",
+     "bytes": null,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.1.4",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "fail",
+     "bytes": null,
+     "date": "2026-11-17"
+    }
+   ],
+   "why": "The default model: fits every 4 GB board, thinking mode, tool calls for Home Assistant."
+  },
+  {
+   "name": "qwen3-4b",
+   "upstream": "Qwen/Qwen3-4B",
+   "task": "chat",
+   "backend": "rkllm",
+   "runs_with_npuzoo_run": true,
+   "family": "qwen3",
+   "rkllm_since": "1.2.1",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w4a16_g128"
+    }
+   ],
+   "builds": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.2.1",
+     "file": "Qwen3-4B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm",
+     "bytes": 4859566470,
+     "sha256": "cd90355cb33f9747ab1e0a9894518ed11b46ab696e341e47b8b933b7e43f8e58",
+     "sources": {
+      "huggingface": {
+       "repo": "dulimov/Qwen3-4B-rk3588-1.2.1-unsloth-16k",
+       "path": "Qwen3-4B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "dulimov",
+     "license": null,
+     "verified": false,
+     "verified_on": null
+    },
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.3.0",
+     "file": "Qwen3-4B_W8A8_RK3588.rkllm",
+     "bytes": 4848176220,
+     "sha256": "1464a37ab7c05f2f14ba30adda2775dd521de5b58ad43c59187e1114e3ef0faf",
+     "sources": {
+      "huggingface": {
+       "repo": "ccarpinteri/Qwen3-4B-rk3588-rkllm-1.3.0",
+       "path": "Qwen3-4B_W8A8_RK3588.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "ccarpinteri",
+     "license": null,
+     "verified": false,
+     "verified_on": null
+    }
+   ],
+   "matrix": [],
+   "why": "Best quality that still fits 8 GB boards."
+  },
+  {
+   "name": "qwen3-8b",
+   "upstream": "Qwen/Qwen3-8B",
+   "task": "chat",
+   "backend": "rkllm",
+   "runs_with_npuzoo_run": true,
+   "family": "qwen3",
+   "rkllm_since": "1.2.1",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w4a16_g128"
+    }
+   ],
+   "builds": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.2.1",
+     "file": "Qwen3-8B-rk3588-w8a8-opt-1-hybrid-ratio-0.5.rkllm",
+     "bytes": 8855827598,
+     "sha256": "153bd5309b8d24dd69915a68d22e6495848186d67533fb7651b85710741f6622",
+     "sources": {
+      "huggingface": {
+       "repo": "dulimov/Qwen3-8B-rk3588-1.2.1-unsloth",
+       "path": "Qwen3-8B-rk3588-w8a8-opt-1-hybrid-ratio-0.5.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "dulimov",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    }
+   ],
+   "matrix": [],
+   "why": "Upper end for 16 GB boards; what people ask for once 1.7B works."
+  },
+  {
+   "name": "qwen3.5-0.8b",
+   "upstream": "Qwen/Qwen3.5-0.8B",
+   "task": "chat",
+   "backend": "rkllm",
+   "runs_with_npuzoo_run": true,
+   "family": "qwen3.5",
+   "rkllm_since": "1.3.0",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w4a16_g128"
+    }
+   ],
+   "builds": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.3.0",
+     "file": "model.rkllm",
+     "bytes": 1299987628,
+     "sha256": "cde3414dd8ac0929b3a83ee1497a034212212e61eb4b01c2ca73feb2d4d1dddd",
+     "sources": {
+      "huggingface": {
+       "repo": "romancone/rkllm-models",
+       "path": "models/qwen3.5-0.8b/rk3588/rkllm-1.3.0/w8a8/ctx4096/model.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "romancone",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    }
+   ],
+   "matrix": [
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 1300331636,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 1315867148,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "ok",
+     "bytes": 1127898244,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "fail",
+     "bytes": null,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "fail",
+     "bytes": null,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "fail",
+     "bytes": null,
+     "date": "2026-11-17"
+    }
+   ],
+   "why": "Newest Qwen family, the most downloaded .rkllm family on Hugging Face. Needs runtime 1.3.0+."
+  },
+  {
+   "name": "qwen3.5-2b",
+   "upstream": "Qwen/Qwen3.5-2B",
+   "task": "chat",
+   "backend": "rkllm",
+   "runs_with_npuzoo_run": true,
+   "family": "qwen3.5",
+   "rkllm_since": "1.3.0",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w4a16_g128"
+    }
+   ],
+   "builds": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.3.0",
+     "file": "model.rkllm",
+     "bytes": 2942188412,
+     "sha256": "b851f08df356a69c64d0237096299230a243039fcda9c1083a9c757ec3dc37ea",
+     "sources": {
+      "huggingface": {
+       "repo": "romancone/rkllm-models",
+       "path": "models/qwen3.5-2b/rk3588/rkllm-1.3.0/w8a8/ctx4096/model.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "romancone",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    }
+   ],
+   "matrix": [],
+   "why": "The single most downloaded .rkllm repo in the last 30 days is a Qwen3.5-2B build."
+  },
+  {
+   "name": "qwen3.5-4b",
+   "upstream": "Qwen/Qwen3.5-4B",
+   "task": "chat",
+   "backend": "rkllm",
+   "runs_with_npuzoo_run": true,
+   "family": "qwen3.5",
+   "rkllm_since": "1.3.0",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w4a16_g128"
+    }
+   ],
+   "builds": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.3.0",
+     "file": "model.rkllm",
+     "bytes": 5540941884,
+     "sha256": "3c20128e0cbc8a9d50286bf8b4269fb23e219133da1ac37e0809b473ee740a41",
+     "sources": {
+      "huggingface": {
+       "repo": "romancone/rkllm-models",
+       "path": "models/qwen3.5-4b/rk3588/rkllm-1.3.0/w8a8/ctx4096/model.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "romancone",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    }
+   ],
+   "matrix": [],
+   "why": "Second most downloaded .rkllm repo in the last 30 days."
+  },
+  {
+   "name": "qwen2.5-1.5b",
+   "upstream": "Qwen/Qwen2.5-1.5B-Instruct",
+   "task": "chat",
+   "backend": "rkllm",
+   "runs_with_npuzoo_run": true,
+   "family": "qwen2",
+   "rkllm_since": "1.0.0",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w4a16_g128"
+    }
+   ],
+   "builds": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.2.3",
+     "file": "Qwen2.5-1.5B-Instruct-rk3588-v123-w8a8.rkllm",
+     "bytes": 2055447460,
+     "sha256": "060ea9646fb838a389b62830b1b2096b97788675c6bc5fbd3df30adeb8c64b2e",
+     "sources": {
+      "huggingface": {
+       "repo": "GatekeeperZA/Qwen2.5-1.5B-Instruct-RKLLM-v1.2.3",
+       "path": "Qwen2.5-1.5B-Instruct-rk3588-v123-w8a8.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "GatekeeperZA",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    }
+   ],
+   "matrix": [
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2050726516,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2066982092,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "ok",
+     "bytes": 1533548292,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2049333644,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2064864940,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "ok",
+     "bytes": 1531431140,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.1.4",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2035400284,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.1.4",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2039036756,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.1.4",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "ok",
+     "bytes": 1430980492,
+     "date": "2026-11-17"
+    }
+   ],
+   "why": "Converts on every toolkit from 1.1.4 to 1.3.1, so it covers boards stuck on an old runtime."
+  },
+  {
+   "name": "smollm2-1.7b",
+   "upstream": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+   "task": "chat",
+   "backend": "rkllm",
+   "runs_with_npuzoo_run": true,
+   "family": "llama",
+   "rkllm_since": "1.0.0",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8"
+    }
+   ],
+   "builds": [],
+   "matrix": [
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 1940182572,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 1949095836,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "fail",
+     "bytes": null,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 1938792100,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 1947022268,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "ok",
+     "bytes": 1265018132,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.1.4",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 1931721716,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.1.4",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 1934834276,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.1.4",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "ok",
+     "bytes": 1180352444,
+     "date": "2026-11-17"
+    }
+   ],
+   "why": "English-first small model with a permissive licence; also converts on 1.1.4."
+  },
+  {
+   "name": "smollm3-3b",
+   "upstream": "HuggingFaceTB/SmolLM3-3B",
+   "task": "chat",
+   "backend": "rkllm",
+   "runs_with_npuzoo_run": true,
+   "family": "smollm3",
+   "rkllm_since": "1.3.0",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w4a16_g128"
+    }
+   ],
+   "builds": [],
+   "matrix": [],
+   "why": "Newer English-first model with reasoning mode; needs runtime 1.3.0+."
+  },
+  {
+   "name": "minicpm4-0.5b",
+   "upstream": "openbmb/MiniCPM4-0.5B",
+   "task": "chat",
+   "backend": "rkllm",
+   "runs_with_npuzoo_run": true,
+   "family": "minicpm4",
+   "rkllm_since": "1.2.1",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w4a16_g128"
+    }
+   ],
+   "builds": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.2.2",
+     "file": "MiniCPM4-0.5B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm",
+     "bytes": 612067020,
+     "sha256": "b205ba0fb3f91b4d5b888299b9c9b3dea3d8166d8c2bdda7bcc962b9fa620f2f",
+     "sources": {
+      "huggingface": {
+       "repo": "nmcglo/MiniCPM4-0.5B-rk3588-1.2.2",
+       "path": "MiniCPM4-0.5B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "nmcglo",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    }
+   ],
+   "matrix": [
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 613457556,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 624225948,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "ok",
+     "bytes": 504828692,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 612067020,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 622124604,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "ok",
+     "bytes": 502727348,
+     "date": "2026-11-17"
+    }
+   ],
+   "why": "Smallest file in the set (about 0.6 GB); for 2 GB boards and quick checks."
+  },
+  {
+   "name": "gemma3-1b",
+   "upstream": "google/gemma-3-1b-it",
+   "task": "chat",
+   "backend": "rkllm",
+   "runs_with_npuzoo_run": true,
+   "family": "gemma3",
+   "rkllm_since": "1.2.0",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w4a16_g128"
+    }
+   ],
+   "builds": [],
+   "matrix": [],
+   "why": "Google's small model; licence has terms, see licence check."
+  },
+  {
+   "name": "gemma4-e2b",
+   "upstream": "google/gemma-4-E2B-it",
+   "task": "chat",
+   "backend": "rkllm",
+   "runs_with_npuzoo_run": true,
+   "family": "gemma4",
+   "rkllm_since": "1.3.0",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8"
+    }
+   ],
+   "builds": [
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "toolkit": "1.3.0",
+     "file": "gemma-4-E2B-it_RK3576_w8a8.rkllm",
+     "bytes": 7908472148,
+     "sha256": "b7357c01fcd51c8f896f06ee3a3746bc233031abd04e2fa0cebb5908b1382a01",
+     "sources": {
+      "huggingface": {
+       "repo": "HanzoHuang/gemma-4-E2B-it-RKLLM",
+       "path": "v1.3.0/RK3576/gemma-4-E2B-it_RK3576_w8a8.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "HanzoHuang",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    },
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.3.0",
+     "file": "gemma-4-E2B-it_RK3588_w8a8.rkllm",
+     "bytes": 7845783812,
+     "sha256": "ae81d1e37eb54b40d2d366ef622a0c05acfb15537272e982efc1dfdd60557979",
+     "sources": {
+      "huggingface": {
+       "repo": "HanzoHuang/gemma-4-E2B-it-RKLLM",
+       "path": "v1.3.0/RK3588/gemma-4-E2B-it_RK3588_w8a8.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "HanzoHuang",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    }
+   ],
+   "matrix": [],
+   "why": "Newest Gemma; RKLLM added the family in 1.3.0. Size support on the NPU to be checked."
+  },
+  {
+   "name": "deepseek-r1-1.5b",
+   "upstream": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+   "task": "reasoning",
+   "backend": "rkllm",
+   "runs_with_npuzoo_run": true,
+   "family": "qwen",
+   "rkllm_since": "1.0.0",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w4a16_g128"
+    }
+   ],
+   "builds": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.1.2",
+     "file": "DeepSeek-R1-Distill-Qwen-1.5B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm",
+     "bytes": 2035400060,
+     "sha256": "9ad566ac65f31c016bc06c4a4f48808f8f4cc2564f44e55efbbffe6ccba3e765",
+     "sources": {
+      "huggingface": {
+       "repo": "jbower/DeepSeek-R1-Distill-Qwen-1.5B-rk3588-1.1.2",
+       "path": "DeepSeek-R1-Distill-Qwen-1.5B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "jbower",
+     "license": "mit",
+     "verified": false,
+     "verified_on": null
+    },
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.2.2",
+     "file": "DeepSeek-R1-Distill-Qwen-1.5B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm",
+     "bytes": 2049333260,
+     "sha256": "66668f1f6ba19967eeb40988b8cc64f807cb156e901e88daea2d2091b4607ce8",
+     "sources": {
+      "huggingface": {
+       "repo": "nmcglo/DeepSeek-R1-Distill-Qwen-1.5B-rk3588-1.2.2",
+       "path": "DeepSeek-R1-Distill-Qwen-1.5B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "nmcglo",
+     "license": "mit",
+     "verified": false,
+     "verified_on": null
+    }
+   ],
+   "matrix": [
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2050726132,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2066981708,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.3.1",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "ok",
+     "bytes": 1533547908,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2049333260,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2064864556,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.2.3",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "ok",
+     "bytes": 1531430756,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.1.4",
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2035400092,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.1.4",
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "status": "ok",
+     "bytes": 2039036564,
+     "date": "2026-11-17"
+    },
+    {
+     "toolkit": "1.1.4",
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "status": "ok",
+     "bytes": 1430980300,
+     "date": "2026-11-17"
+    }
+   ],
+   "why": "Small reasoning model, MIT licence, converts on every toolkit we tested."
+  },
+  {
+   "name": "deepseek-r1-7b",
+   "upstream": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+   "task": "reasoning",
+   "backend": "rkllm",
+   "runs_with_npuzoo_run": true,
+   "family": "qwen",
+   "rkllm_since": "1.0.0",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w4a16_g128"
+    }
+   ],
+   "builds": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.2.0",
+     "file": "DeepSeek-R1-Distill-Qwen-7B-rk3588-w8a8-opt-1-hybrid-ratio-0.0.rkllm",
+     "bytes": 8200504500,
+     "sha256": "4ab80fa79a0807f866627feaf88f094a5fd60ffc2ab474bd327c1147bcac76db",
+     "sources": {
+      "huggingface": {
+       "repo": "imkebe/DeepSeek-R1-Distill-Qwen-7B-rk3588-1.2.0",
+       "path": "DeepSeek-R1-Distill-Qwen-7B-rk3588-w8a8-opt-1-hybrid-ratio-0.0.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "imkebe",
+     "license": "mit",
+     "verified": false,
+     "verified_on": null
+    },
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.3.0",
+     "file": "DeepSeek-R1-Distill-Qwen-7B_W8A8_RK3588.rkllm",
+     "bytes": 8211552644,
+     "sha256": "010465f5989ff438ef5aa54caf70c49f9c4e3323ad8c25ec193ac93962323324",
+     "sources": {
+      "huggingface": {
+       "repo": "ccarpinteri/DeepSeek-R1-Distill-Qwen-7B-rk3588-rkllm-1.3.0",
+       "path": "DeepSeek-R1-Distill-Qwen-7B_W8A8_RK3588.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "ccarpinteri",
+     "license": null,
+     "verified": false,
+     "verified_on": null
+    }
+   ],
+   "matrix": [],
+   "why": "Larger reasoning model for 16 GB boards."
+  },
+  {
+   "name": "qwen3-vl-2b",
+   "upstream": "Qwen/Qwen3-VL-2B-Instruct",
+   "task": "vision",
+   "backend": "rkllm+rknn",
+   "runs_with_npuzoo_run": false,
+   "family": "qwen3-vl",
+   "rkllm_since": "1.2.3",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8"
+    }
+   ],
+   "builds": [
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "toolkit": "1.3.1",
+     "file": "Qwen3-VL-2B-Instruct_RK3576_w8a8.rkllm",
+     "bytes": 2445781676,
+     "sha256": "77ae22a5d1dd8c15833c57e390de4afc3aa4f1867c5d24b0a16e32e8d1e20adf",
+     "sources": {
+      "huggingface": {
+       "repo": "HanzoHuang/Qwen3-VL-2B-Instruct-RKLLM",
+       "path": "v1.3.1/RK3576/Qwen3-VL-2B-Instruct_RK3576_w8a8.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "HanzoHuang",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    },
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.2.3",
+     "file": "qwen3-vl-2b-instruct_w8a8_rk3588.rkllm",
+     "bytes": 2375022956,
+     "sha256": "d5474340221fc495c70e1ec2c7dafc4ebf88292ce466db7e771e3a20b99cf21f",
+     "sources": {
+      "huggingface": {
+       "repo": "GatekeeperZA/Qwen3-VL-2B-Instruct-RKLLM-v1.2.3",
+       "path": "qwen3-vl-2b-instruct_w8a8_rk3588.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "GatekeeperZA",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    },
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.3.1",
+     "file": "Qwen3-VL-2B-Instruct_RK3588_w8a8.rkllm",
+     "bytes": 2379438508,
+     "sha256": "e8fff0de10e2f48ba13af759faca3a44cc07f661e95aeca412850a7eba08a92e",
+     "sources": {
+      "huggingface": {
+       "repo": "HanzoHuang/Qwen3-VL-2B-Instruct-RKLLM",
+       "path": "v1.3.1/RK3588/Qwen3-VL-2B-Instruct_RK3588_w8a8.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "HanzoHuang",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    }
+   ],
+   "matrix": [],
+   "why": "Most downloaded vision family on Hugging Face for these chips. Needs a vision encoder (.rknn) beside the .rkllm; npuzoo run does not drive that yet."
+  },
+  {
+   "name": "qwen3-vl-4b",
+   "upstream": "Qwen/Qwen3-VL-4B-Instruct",
+   "task": "vision",
+   "backend": "rkllm+rknn",
+   "runs_with_npuzoo_run": false,
+   "family": "qwen3-vl",
+   "rkllm_since": "1.2.3",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    }
+   ],
+   "builds": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.2.3",
+     "file": "qwen3-vl-4b-instruct_w8a8_rk3588.rkllm",
+     "bytes": 4846784612,
+     "sha256": "411e1126a894c8b73c22d8ca44e7bc9b2387bb2735c013cf9c126482a9dd3959",
+     "sources": {
+      "huggingface": {
+       "repo": "GatekeeperZA/Qwen3-VL-4B-Instruct-RKLLM-v1.2.3",
+       "path": "qwen3-vl-4b-instruct_w8a8_rk3588.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "GatekeeperZA",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    },
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.3.1",
+     "file": "Qwen3-VL-4B-Instruct_RK3588_w8a8.rkllm",
+     "bytes": 4852746836,
+     "sha256": "cbf7b3bb2eec550f268fbc64fadcf53791283acdfba48fe0ff621aa46aba884b",
+     "sources": {
+      "huggingface": {
+       "repo": "HanzoHuang/Qwen3-VL-4B-Instruct-RKLLM",
+       "path": "v1.3.1/RK3588/Qwen3-VL-4B-Instruct_RK3588_w8a8.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "HanzoHuang",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    }
+   ],
+   "matrix": [],
+   "why": "Better image understanding for 8 GB+ boards. Same encoder caveat."
+  },
+  {
+   "name": "internvl3.5-1b",
+   "upstream": "OpenGVLab/InternVL3_5-1B",
+   "task": "vision",
+   "backend": "rkllm+rknn",
+   "runs_with_npuzoo_run": false,
+   "family": "internvl3.5",
+   "rkllm_since": "1.2.3",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8"
+    }
+   ],
+   "builds": [],
+   "matrix": [],
+   "why": "Small non-Qwen vision model, so the vision path is not tied to one vendor. Same encoder caveat."
+  },
+  {
+   "name": "deepseek-ocr",
+   "upstream": "deepseek-ai/DeepSeek-OCR",
+   "task": "ocr",
+   "backend": "rkllm+rknn",
+   "runs_with_npuzoo_run": false,
+   "family": "deepseek-ocr",
+   "rkllm_since": "1.2.3",
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    }
+   ],
+   "builds": [],
+   "matrix": [],
+   "why": "Document OCR; RKLLM added it in 1.2.3. Same encoder caveat."
+  },
+  {
+   "name": "qwen3-asr-0.6b",
+   "upstream": "Qwen/Qwen3-ASR-0.6B",
+   "task": "asr",
+   "backend": "rkllm+rknn",
+   "runs_with_npuzoo_run": false,
+   "family": null,
+   "rkllm_since": null,
+   "license": null,
+   "redistribute": "unknown",
+   "params": null,
+   "architectures": null,
+   "gated": null,
+   "status": "candidate",
+   "targets": [
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8"
+    }
+   ],
+   "builds": [],
+   "matrix": [],
+   "why": "Speech to text; a community RK build has about 940 downloads in 30 days. Not in Rockchip's support list; needs an audio encoder, which npuzoo run does not drive yet."
+  }
+ ]
+}

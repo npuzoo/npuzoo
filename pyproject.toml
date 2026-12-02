@@ -18,3 +18,8 @@ npuzoo = "npuzoo.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+# the JSON tables under src/npuzoo/data (runtime fingerprints, release manifest)
+# must ship in the wheel, or a pip install from PyPI cannot read them
+[tool.setuptools.package-data]
+npuzoo = ["data/*.json"]
