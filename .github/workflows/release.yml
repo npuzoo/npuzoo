@@ -8,6 +8,9 @@ name: release
 on:
   push:
     tags: ["v*"]
+  # a release made by hand on github.com (Releases -> Draft a new release) gets its files too
+  release:
+    types: [published]
 
 permissions:
   contents: write

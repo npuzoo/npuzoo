@@ -11,6 +11,8 @@ name: pypi
 on:
   push:
     tags: ["v*"]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -60,3 +62,6 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          # a tag pushed and a release published both start this workflow
+          skip-existing: true
