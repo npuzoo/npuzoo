@@ -1,0 +1,6 @@
+{
+  "task": "netcheck",
+  "runtime": "1.2.3",
+  "model": "qwen3-1.7b",
+  "hf_endpoint": "https://hf-mirror.com"
+}

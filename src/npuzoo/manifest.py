@@ -164,6 +164,19 @@ def _where_we_are(board, runtime):
     return board or chip, runtime or rt
 
 
+def _already_here(path, build):
+    """True when the file is there with the manifest's size and SHA-256: pull again costs a hash, not a download."""
+    want_bytes, want_sha = build.get("bytes"), (build.get("sha256") or "").lower()
+    if not (want_bytes and want_sha and os.path.isfile(path) and os.path.getsize(path) == want_bytes):
+        return False
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 22), b""):
+            h.update(chunk)
+    return h.hexdigest() == want_sha
+
+
 def cmd_pull(name, src=None, board=None, runtime=None, source=None, dest=None,
              dry_run=False, refresh=False, force=False, manifest=None, where=None):
     from .community import download
@@ -227,6 +240,8 @@ def cmd_pull(name, src=None, board=None, runtime=None, source=None, dest=None,
     os.makedirs(dest, exist_ok=True)
     out = os.path.join(dest, build["file"])
     ok, msg = False, "no source tried"
+    if _already_here(out, build):
+        ok, msg, urls = True, "Already downloaded; size and SHA-256 match the manifest.", []
     for site, url in urls:
         print("↓ %s" % url)
         try:

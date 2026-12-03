@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- `npuzoo pull` no longer downloads a model again when the file is already
+  there: when its size and SHA-256 match the manifest, it says so instead
+  of downloading.
+  A damaged file is downloaded again.
+- Board lab (`lab/`): a real board runs the board test from GitHub Actions,
+  with nobody at the board. `setup-board.sh` makes a board a self-hosted
+  runner; `board-test.sh` is the 10-step check (doctor, runtime, install,
+  list/find, pull, run, bench, serve, driver); `netcheck.sh` says which
+  download sites answer and how fast. The runner's own hook, `job-guard.sh`,
+  takes only the `board lab` workflow from `main`, so a pull request from a
+  fork cannot run on the board.
+
 ## 0.2.2 — 2026-12-02
 
 - `npuzoo pull NAME` picks the one file that fits this board. It reads the

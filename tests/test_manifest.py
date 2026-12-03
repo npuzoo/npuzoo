@@ -274,3 +274,29 @@ def test_fine_tunes_and_other_releases_do_not_match():
     assert not bm.is_same_model(e, "Qwen/Qwen2.5-1.5B-Instruct")
     e = {"repo": "a/Qwen3-4B-Instruct-2507-rk3588-1.2.2", "path": "x.rkllm", "base_model": None}
     assert not bm.is_same_model(e, "Qwen/Qwen3-4B")
+
+
+def test_pull_again_does_not_download_again(tmp_path, monkeypatch, capsys):
+    src = _fake_site(tmp_path, monkeypatch)
+    dest = tmp_path / "out"
+    assert registry.cmd_pull("q", src, board="rk3588", runtime="1.2.3", dest=str(dest)) == 0
+    # the site is gone: a second pull can only succeed from the file already here
+    import shutil
+    shutil.rmtree(tmp_path / "hf")
+    capsys.readouterr()
+    assert registry.cmd_pull("q", src, board="rk3588", runtime="1.2.3", dest=str(dest)) == 0
+    out = capsys.readouterr().out
+    assert "Already downloaded" in out and "↓" not in out
+
+
+def test_pull_replaces_a_damaged_file(tmp_path, monkeypatch, capsys):
+    src = _fake_site(tmp_path, monkeypatch)
+    dest = tmp_path / "out"
+    assert registry.cmd_pull("q", src, board="rk3588", runtime="1.2.3", dest=str(dest)) == 0
+    f = dest / "q-rk3588.rkllm"
+    good = f.read_bytes()
+    f.write_bytes(b"x" * len(good))           # same size, wrong bytes
+    capsys.readouterr()
+    assert registry.cmd_pull("q", src, board="rk3588", runtime="1.2.3", dest=str(dest)) == 0
+    assert "↓" in capsys.readouterr().out
+    assert f.read_bytes() == good
