@@ -238,12 +238,21 @@ def test_shipped_manifest_is_well_formed():
     assert man["schema"] == 2
     names = [m["name"] for m in man["models"]]
     assert len(names) == len(set(names)) == 20
+    records = bm.load_verified()
     for m in man["models"]:
         for b in m["builds"]:
             assert b["origin"] in ("npuzoo", "community")
             assert b["sha256"] and b["bytes"] and b["sources"]
-            assert b["verified"] is False            # nothing has run on a board yet
+            # verified only with a board run on record for this very file
+            assert b["verified"] == any(r["sha256"] == b["sha256"] and r["model"] == m["name"] for r in records)
+            assert bool(b["verified_on"]) == b["verified"]
             assert {"chip": b["chip"], "dtype": b["dtype"]} in m["targets"]
+
+
+def test_shipped_verification_records_are_well_formed_and_used():
+    records = bm.load_verified()
+    assert bm.check_verified(records) == []
+    assert bm.unmatched(_shipped(), records) == []
 
 
 def test_shipped_manifest_is_reproducible():
@@ -253,7 +262,109 @@ def test_shipped_manifest_is_reproducible():
         community = json.load(f)
     with open(bm.MATRIX, encoding="utf-8") as f:
         matrix = json.load(f)
-    assert bm.dump(bm.build(cands, community, matrix)) == bm.dump(_shipped())
+    assert bm.dump(bm.build(cands, community, matrix, bm.load_verified())) == bm.dump(_shipped())
+
+
+# ---------------------------------------------------------------- board runs on record (index/verified.json)
+
+def _rec(**kw):
+    r = {"model": "qwen3-1.7b", "file": "q.rkllm", "sha256": "a" * 64, "board": "Radxa ROCK 5B+",
+         "chip": "rk3588", "runtime": "1.2.3", "npuzoo": "0.2.2", "commit": "2c097d0", "date": "2026-12-04",
+         "checks": ["pull", "run", "bench", "serve"]}
+    r.update(kw)
+    return r
+
+
+def _model(*builds):
+    return {"name": "qwen3-1.7b", "builds": [dict(b) for b in builds]}
+
+
+def test_a_record_marks_its_build_verified_and_nothing_else():
+    m = _model(_b("rk3588", "w8a8", "1.2.3", sha256="a" * 64, verified_on=None),
+               _b("rk3588", "w8a8", "1.2.1", sha256="b" * 64, verified_on=None))
+    bm.apply_verified([m], [_rec()])
+    assert [b["verified"] for b in m["builds"]] == [True, False]
+    assert m["builds"][0]["verified_on"] == "Radxa ROCK 5B+, runtime 1.2.3, 2026-12-04"
+    assert m["builds"][1]["verified_on"] is None
+
+
+def test_a_rebuild_keeps_the_verification():
+    # build_manifest writes verified=False for every community file; the record turns it back on
+    m = _model(_b("rk3588", "w8a8", "1.2.3", sha256="a" * 64, verified=False, verified_on=None))
+    bm.apply_verified([m], [_rec()])
+    assert m["builds"][0]["verified"] is True
+
+
+def test_a_claim_without_a_record_is_dropped():
+    m = _model(_b("rk3588", "w8a8", "1.2.3", sha256="a" * 64, verified=True, verified_on="somewhere"))
+    bm.apply_verified([m], [])
+    assert m["builds"][0]["verified"] is False and m["builds"][0]["verified_on"] is None
+
+
+@pytest.mark.parametrize("rec", [
+    _rec(model="qwen3-4b"),                   # another model
+    _rec(sha256="c" * 64),                    # another file
+    _rec(chip="rk3576"),                      # another chip
+    _rec(runtime="1.2.1"),                    # a runtime older than the file's toolkit cannot have run it
+])
+def test_a_record_must_match_model_file_chip_and_runtime(rec):
+    m = _model(_b("rk3588", "w8a8", "1.2.3", sha256="a" * 64, verified_on=None))
+    bm.apply_verified([m], [rec])
+    assert m["builds"][0]["verified"] is False
+    assert bm.unmatched({"models": [m]}, [rec]) == [rec]
+
+
+def test_rk3588s_board_verifies_the_rk3588_build():
+    m = _model(_b("rk3588", "w8a8", "1.2.3", sha256="a" * 64, verified_on=None))
+    bm.apply_verified([m], [_rec(chip="rk3588s", board="Orange Pi 5")])
+    assert m["builds"][0]["verified"] is True
+
+
+def test_newest_run_first_when_several_boards_ran_it():
+    m = _model(_b("rk3588", "w8a8", "1.2.3", sha256="a" * 64, verified_on=None))
+    bm.apply_verified([m], [_rec(date="2026-12-04"), _rec(board="Orange Pi 5", chip="rk3588s", date="2026-12-09")])
+    assert m["builds"][0]["verified_on"].startswith("Orange Pi 5, runtime 1.2.3, 2026-12-09; Radxa ROCK 5B+")
+
+
+@pytest.mark.parametrize("rec,why", [
+    ({k: v for k, v in _rec().items() if k != "commit"}, "missing commit"),
+    (_rec(sha256="xyz"), "sha256"),
+    (_rec(runtime="v1.2.3"), "runtime"),
+    (_rec(date="4 Dec 2026"), "date"),
+    (_rec(commit="main"), "commit"),
+    (_rec(chip="RK3588"), "chip"),
+    (_rec(checks=[]), "checks"),
+])
+def test_bad_records_are_refused(rec, why):
+    problems = bm.check_verified([rec])
+    assert problems and why in problems[0]
+
+
+def test_the_same_run_twice_is_refused():
+    assert "twice" in bm.check_verified([_rec(), _rec(date="2026-12-05")])[0]
+
+
+def test_build_manifest_refuses_to_write_with_a_bad_record(tmp_path, monkeypatch):
+    bad = tmp_path / "verified.json"
+    bad.write_text(json.dumps({"records": [_rec(sha256="nope")]}))
+    monkeypatch.setattr(bm, "VERIFIED", str(bad))
+    outs = [str(tmp_path / "a.json"), str(tmp_path / "b.json")]
+    monkeypatch.setattr(bm, "OUTS", outs)
+    assert bm.main([]) == 1
+    assert not any(os.path.exists(o) for o in outs)
+
+
+def test_pull_and_list_say_where_a_community_file_ran(tmp_path, monkeypatch, capsys):
+    src = _fake_site(tmp_path, monkeypatch)
+    man = json.load(open(src))
+    b = man["models"][0]["builds"][0]
+    b.update(verified=True, verified_on="Radxa ROCK 5B+, runtime 1.2.3, 2026-12-04")
+    json.dump(man, open(src, "w"))
+    assert registry.cmd_pull("q", src, board=b["chip"], runtime="1.2.3", dest=str(tmp_path / "o"), dry_run=True) == 0
+    out = capsys.readouterr().out
+    assert "ran it on Radxa ROCK 5B+, runtime 1.2.3, 2026-12-04" in out and "has not tested" not in out
+    assert registry.cmd_list(src, board=b["chip"], runtime="1.2.3") == 0
+    assert "tested on a board" in capsys.readouterr().out
 
 
 # ---------------------------------------------------------------- matching community files

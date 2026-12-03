@@ -147,6 +147,8 @@ def render(results):
         "the chat runs (recorded when bench runs with sudo); near 0% means the",
         "model did not run on the NPU. Peak temp is the hottest SoC thermal zone",
         "during the runs; it depends on the cooling, so say what cooling you used.",
+        "Where the Report column has a note instead of a link, the row is one of the",
+        "maintainers' own board runs, and the note names the npuzoo commit it ran.",
         "",
         "Raw data: [bench/results.json](../bench/results.json). To add yours, run",
         "`npuzoo bench your-model.rkllm` and open a",
@@ -170,7 +172,9 @@ def render(results):
             chat = r["workloads"].get("chat") or {}
             longp = r["workloads"].get("long-prompt") or {}
             mem = max([m for m in (chat.get("memory_mb"), longp.get("memory_mb")) if m is not None] or [None])
-            src = "[link](%s)" % r["source"] if r.get("source", "") and r["source"].startswith("https://") else "—"
+            src = r.get("source") or ""
+            # a link to the report, or a short note (the maintainers' own board runs: who, when, which commit)
+            src = "[link](%s)" % src if src.startswith("https://") else _cell(src or None)
             npu = (chat.get("npu_load") or {}).get("npu_mean")
             peak = max([x for x in ((chat.get("npu_load") or {}).get("temp_peak_c"),
                                     (longp.get("npu_load") or {}).get("temp_peak_c")) if x is not None] or [None])
@@ -188,7 +192,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("reports", nargs="*", help="JSON files written by npuzoo bench")
     ap.add_argument("--issue-body-env", help="read one report from the issue body in this environment variable")
-    ap.add_argument("--source", help="link to where the report came from (the issue)")
+    ap.add_argument("--source", help="link to where the report came from (the issue), or a short note "
+                                     "for a maintainers' board run, e.g. 'npuzoo maintainers, board lab, npuzoo 2c097d0'")
     ap.add_argument("--results", default="bench/results.json")
     ap.add_argument("--md", default="docs/benchmarks.md")
     a = ap.parse_args(argv)

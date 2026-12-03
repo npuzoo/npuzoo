@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Board runs on record: `index/verified.json` lists the model files that
+  passed the board test on a real board (SHA-256, board, runtime, npuzoo
+  commit, date). `tools/build_manifest.py` marks a build verified only from
+  that file, so rebuilding the manifest no longer loses it. `npuzoo pull`
+  says on which board and runtime a file ran; `npuzoo list` says "tested on a
+  board" instead of "untested". No file is on record yet.
+- `tools/collect_bench.py --source` takes a short note as well as a link,
+  for the maintainers' own board runs, which have no public page.
 - `npuzoo pull` no longer downloads a model again when the file is already
   there: when its size and SHA-256 match the manifest, it says so instead
   of downloading.

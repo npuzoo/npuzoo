@@ -1,0 +1,4 @@
+{
+ "note": "Board runs that passed npuzoo's board test (lab/board-test.sh), one record per model file, board and runtime. tools/build_manifest.py marks a manifest build verified only when a record here has its SHA-256; nothing else turns verified on. Logs stay with the maintainers; checks lists the steps that passed.",
+ "records": []
+}

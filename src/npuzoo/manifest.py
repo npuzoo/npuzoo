@@ -8,8 +8,9 @@ and its runtime from librkllmrt, picks the one build that fits, downloads it
 (Hugging Face, or ModelScope), checks size and SHA-256, and runs inspect.
 
 Until our own conversions are published, some builds point at files other
-people published; those say origin=community and verified=false, and pull
-says so before downloading.
+people published; those say origin=community, and pull says so before
+downloading. A build is verified=true only once it passed the board test on
+a real board (index/verified.json); pull says on which board and runtime.
 """
 import json
 import os
@@ -218,7 +219,9 @@ def cmd_pull(name, src=None, board=None, runtime=None, source=None, dest=None,
 
     print("→ %s  (%s %s, toolkit %s, %s)" % (build["file"], build["chip"].upper(), build["dtype"],
                                              build["toolkit"], _gb(build.get("bytes"))))
-    if build.get("origin") == "community":
+    if build.get("origin") == "community" and build.get("verified"):
+        print("  Published by %s; npuzoo links to it and ran it on %s." % (build.get("author"), build.get("verified_on")))
+    elif build.get("origin") == "community":
         print("  Published by %s; npuzoo links to it and has not tested it yet." % build.get("author"))
     elif not build.get("verified"):
         print("  Converted by npuzoo; not yet run on a board.")
@@ -293,7 +296,7 @@ def cmd_list(src=None, board=None, runtime=None, refresh=False, as_json=False, m
         if board:
             p = r["pick"]
             fit = ("%s toolkit %s, %s%s" % (p["dtype"], p["toolkit"], _gb(p.get("bytes")),
-                                           "" if p.get("verified") else ", untested")) if p else "—"
+                                           ", tested on a board" if p.get("verified") else ", untested")) if p else "—"
         else:
             fit = ", ".join(c.upper() for c in r["chips"]) or "nothing published yet"
         print("%-18s %-10s %-12s %s" % (r["name"], r["task"] or "", (r["license"] or "?")[:12], fit))

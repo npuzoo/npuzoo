@@ -5,6 +5,8 @@ Inputs, all in this repo:
   index/candidates.json   the models we plan to publish (hand-picked)
   index/community.json    every public .rkllm file (tools/build_community_index.py)
   matrix/conversion.json  our own conversions: which toolkit converts what, and how big
+  index/verified.json     board runs that passed, one record per file and board
+                          (added by hand after a board test; see check_verified)
 
 Outputs (identical): index/manifest.json, and src/npuzoo/data/manifest.json so a
 pip install works offline.
@@ -25,7 +27,10 @@ chip x weight format x toolkit (= the oldest runtime that loads the file):
 
 Builds with origin "community" are files other people published; we link to
 them (downloads count for their authors) and say plainly that we have not
-tested them. "verified" turns true only after a board run with a log.
+tested them. "verified" turns true only after a board run with a log: a
+record in index/verified.json with the file's SHA-256, the board, the runtime
+it ran on, the date and the npuzoo commit. That file is the only place a
+build becomes verified, so a rebuild keeps it.
 
 Standard library only. Runs in .github/workflows/manifest.yml.
 """
@@ -42,11 +47,13 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 from npuzoo.community import claims_for, family_for_entry, judge, YES   # noqa: E402
+from npuzoo.manifest import target_of                                                   # noqa: E402
 from npuzoo.models import family_for_arch, family_for_name, ver                         # noqa: E402
 
 CANDIDATES = os.path.join(ROOT, "index", "candidates.json")
 COMMUNITY = os.path.join(ROOT, "index", "community.json")
 MATRIX = os.path.join(ROOT, "matrix", "conversion.json")
+VERIFIED = os.path.join(ROOT, "index", "verified.json")
 OUTS = [os.path.join(ROOT, "index", "manifest.json"),
         os.path.join(ROOT, "src", "npuzoo", "data", "manifest.json")]
 
@@ -208,9 +215,77 @@ def matrix_rows(upstream, matrix):
     return rows
 
 
+# ---------------------------------------------------------------- board runs that passed
+
+# one record in index/verified.json; "checks" lists the board-test steps that passed
+RECORD_FIELDS = ("model", "file", "sha256", "board", "chip", "runtime", "npuzoo", "commit", "date")
+_RECORD_FORMAT = {
+    "sha256": re.compile(r"[0-9a-f]{64}"),
+    "runtime": re.compile(r"\d+\.\d+\.\d+"),
+    "commit": re.compile(r"[0-9a-f]{7,40}"),
+    "date": re.compile(r"\d{4}-\d{2}-\d{2}"),
+    "chip": re.compile(r"rk\d{4}s?|rv\d{4}b?"),
+}
+
+
+def load_verified(path=None):
+    """The records in index/verified.json; none when the file is not there."""
+    path = path or VERIFIED
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as f:
+        return json.load(f).get("records", [])
+
+
+def check_verified(records):
+    """Problems with the records themselves (missing fields, wrong formats, duplicates)."""
+    problems, seen = [], set()
+    for i, r in enumerate(records):
+        where = "record %d (%s)" % (i + 1, r.get("file") if isinstance(r, dict) else "?")
+        if not isinstance(r, dict):
+            problems.append("%s is not an object" % where)
+            continue
+        missing = [k for k in RECORD_FIELDS if not isinstance(r.get(k), str) or not r[k].strip()]
+        if missing:
+            problems.append("%s: missing %s" % (where, ", ".join(missing)))
+            continue
+        for k, pat in _RECORD_FORMAT.items():
+            if not pat.fullmatch(r[k]):
+                problems.append("%s: %s '%s' is not in the right form" % (where, k, r[k]))
+        if not isinstance(r.get("checks"), list) or not r["checks"]:
+            problems.append("%s: checks must list the steps that passed" % where)
+        k = (r["sha256"], r["board"], r["runtime"])
+        if k in seen:
+            problems.append("%s: the same file, board and runtime twice" % where)
+        seen.add(k)
+    return problems
+
+
+def _matches(rec, model, b):
+    return (rec["model"] == model["name"] and rec["sha256"] == b.get("sha256")
+            and target_of(rec["chip"]) == target_of(b.get("chip"))
+            and (ver(rec["runtime"]) or (0,)) >= (ver(b.get("toolkit")) or (99,)))
+
+
+def apply_verified(models, records):
+    """Mark each build verified exactly when a record matches it; verified_on says where and when."""
+    for m in models:
+        for b in m["builds"]:
+            recs = sorted((r for r in records if _matches(r, m, b)), key=lambda r: r["date"], reverse=True)
+            b["verified"] = bool(recs)
+            b["verified_on"] = "; ".join("%s, runtime %s, %s" % (r["board"], r["runtime"], r["date"])
+                                         for r in recs) or None
+
+
+def unmatched(manifest, records):
+    """Records that match no build: a typo, or a build the manifest no longer lists."""
+    return [r for r in records
+            if not any(_matches(r, m, b) for m in manifest["models"] for b in m["builds"])]
+
+
 # ---------------------------------------------------------------- build
 
-def build(cands, community, matrix):
+def build(cands, community, matrix, verified=()):
     files = community.get("files", [])
     models = []
     for m in cands["models"]:
@@ -237,6 +312,7 @@ def build(cands, community, matrix):
             "matrix": matrix_rows(m["upstream"], matrix),
             "why": m.get("why"),
         })
+    apply_verified(models, list(verified))
     return {
         "schema": 2,
         "generated": community.get("generated"),
@@ -270,13 +346,24 @@ def main(argv=None):
         community = json.load(f)
     with open(MATRIX, encoding="utf-8") as f:
         matrix = json.load(f)
-    manifest = build(cands, community, matrix)
+    records = load_verified()
+    problems = check_verified(records)
+    if problems:
+        for p in problems:
+            print("✗ index/verified.json: " + p, file=sys.stderr)
+        print("nothing written", file=sys.stderr)
+        return 1
+    manifest = build(cands, community, matrix, records)
+    for r in unmatched(manifest, records):
+        print("! index/verified.json: %s %s (%s) matches no build in the manifest"
+              % (r["model"], r["file"], r["sha256"][:12]), file=sys.stderr)
     text = dump(manifest)
     for out in OUTS:
         with open(out, "w", encoding="utf-8") as f:
             f.write(text)
     n = sum(len(m["builds"]) for m in manifest["models"])
-    print("wrote %d models, %d builds" % (len(manifest["models"]), n), file=sys.stderr)
+    v = sum(1 for m in manifest["models"] for b in m["builds"] if b["verified"])
+    print("wrote %d models, %d builds (%d verified on a board)" % (len(manifest["models"]), n, v), file=sys.stderr)
     return 0
 
 

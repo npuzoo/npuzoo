@@ -76,3 +76,11 @@ def test_npu_load_is_kept_and_shown():
                                                   "temp_start_c": None, "temp_peak_c": 66.4}
     assert "| 41% | 66 °C |" in cb.render([c])
     assert "| — |" in cb.render([cb.clean(report())])
+
+
+def test_a_note_instead_of_a_link_is_shown_as_text():
+    # the maintainers' own board runs have no public page to link to
+    md = cb.render([cb.clean(report(), source="npuzoo maintainers, board lab, npuzoo 2c097d0")])
+    assert "| npuzoo maintainers, board lab, npuzoo 2c097d0 |" in md and "[link]" not in md
+    md = cb.render([cb.clean(report(), source="<b>x | y</b>")])
+    assert "&lt;b&gt;x \\| y&lt;/b&gt;" in md
