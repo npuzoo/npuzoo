@@ -1,17 +1,18 @@
 #!/bin/bash
 # npuzoo board lab: the runner's job-started hook (ACTIONS_RUNNER_HOOK_JOB_STARTED).
 #
-# The runner on a lab board serves a public repository, and its account may use
-# sudo. GitHub lets anyone open a pull request from a fork, and a pull request
-# can carry its own workflow. This hook is the board's own allowlist: a job runs
-# only when it is the board-lab workflow, from main of npuzoo/npuzoo, started by
-# a push or a manual dispatch (both need write access to the repository). Any
-# other job -- a fork's pull request above all -- fails before its first step.
+# The runner's account may use sudo, so the board takes jobs from one place
+# only: the board-lab workflow, on main of the lab repository, started by a
+# push or a manual dispatch (both need write access). Any other job -- a pull
+# request from a fork above all -- fails before its first step. The lab
+# repository is private; this hook holds even if that ever changes.
 #
 # setup-board.sh copies this file to /usr/local/lib/npuzoo-lab/ (root-owned, so
-# the runner account cannot change it) and points the runner's .env at it.
+# the runner account cannot change it), writes the lab repository into the
+# REPO line (--repo), and points the runner's .env at it. The hook reads no
+# setting from the environment: a workflow can set environment variables.
 
-REPO="npuzoo/npuzoo"
+REPO="npuzoo/board-lab"
 WORKFLOW="$REPO/.github/workflows/board-lab.yml@refs/heads/main"
 
 deny() {

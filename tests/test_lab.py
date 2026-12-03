@@ -10,13 +10,13 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LAB = ROOT / "lab"
 GUARD = LAB / "job-guard.sh"
-WORKFLOW = ROOT / ".github" / "workflows" / "board-lab.yml"
+WORKFLOW = LAB / "board-lab.workflow.yml"     # lives in the private lab repository
 
 ALLOWED = {
-    "GITHUB_REPOSITORY": "npuzoo/npuzoo",
+    "GITHUB_REPOSITORY": "npuzoo/board-lab",
     "GITHUB_EVENT_NAME": "workflow_dispatch",
     "GITHUB_REF": "refs/heads/main",
-    "GITHUB_WORKFLOW_REF": "npuzoo/npuzoo/.github/workflows/board-lab.yml@refs/heads/main",
+    "GITHUB_WORKFLOW_REF": "npuzoo/board-lab/.github/workflows/board-lab.yml@refs/heads/main",
     "GITHUB_ACTOR": "someone",
 }
 
@@ -37,7 +37,7 @@ def guard(tmp_path, payload=None, **env):
 def test_guard_allows_dispatch_and_push_of_the_lab_workflow_on_main(tmp_path):
     assert guard(tmp_path).returncode == 0
     assert guard(tmp_path, GITHUB_EVENT_NAME="push").returncode == 0
-    assert guard(tmp_path, payload={"repository": {"full_name": "npuzoo/npuzoo"}, "ref": "refs/heads/main"}).returncode == 0
+    assert guard(tmp_path, payload={"repository": {"full_name": "npuzoo/board-lab"}, "ref": "refs/heads/main"}).returncode == 0
 
 
 @pytest.mark.parametrize("env", [
@@ -48,10 +48,12 @@ def test_guard_allows_dispatch_and_push_of_the_lab_workflow_on_main(tmp_path):
     {"GITHUB_REF": "refs/heads/feature"},
     {"GITHUB_REF": "refs/pull/7/merge"},
     {"GITHUB_HEAD_REF": "patch-1"},
-    {"GITHUB_WORKFLOW_REF": "npuzoo/npuzoo/.github/workflows/ci.yml@refs/heads/main"},
-    {"GITHUB_WORKFLOW_REF": "evil/npuzoo/.github/workflows/board-lab.yml@refs/heads/main"},
-    {"GITHUB_WORKFLOW_REF": "npuzoo/npuzoo/.github/workflows/board-lab.yml@refs/pull/7/merge"},
-    {"GITHUB_REPOSITORY": "evil/npuzoo"},
+    {"GITHUB_WORKFLOW_REF": "npuzoo/board-lab/.github/workflows/other.yml@refs/heads/main"},
+    {"GITHUB_WORKFLOW_REF": "evil/board-lab/.github/workflows/board-lab.yml@refs/heads/main"},
+    {"GITHUB_WORKFLOW_REF": "npuzoo/board-lab/.github/workflows/board-lab.yml@refs/pull/7/merge"},
+    {"GITHUB_REPOSITORY": "npuzoo/npuzoo",
+     "GITHUB_WORKFLOW_REF": "npuzoo/npuzoo/.github/workflows/board-lab.yml@refs/heads/main"},
+    {"GITHUB_REPOSITORY": "evil/board-lab"},
     {"GITHUB_WORKFLOW_REF": None},
     {"GITHUB_EVENT_NAME": None},
     {"GITHUB_REPOSITORY": None},
@@ -63,16 +65,34 @@ def test_guard_refuses_everything_else(tmp_path, env):
 
 
 def test_guard_refuses_a_payload_that_carries_a_pull_request(tmp_path):
-    p = guard(tmp_path, payload={"pull_request": {"number": 7}, "repository": {"full_name": "npuzoo/npuzoo"}})
+    p = guard(tmp_path, payload={"pull_request": {"number": 7}, "repository": {"full_name": "npuzoo/board-lab"}})
     assert p.returncode != 0
-    p = guard(tmp_path, payload={"repository": {"full_name": "evil/npuzoo"}})
+    p = guard(tmp_path, payload={"repository": {"full_name": "evil/board-lab"}})
     assert p.returncode != 0
 
 
-def test_guard_names_the_workflow_that_exists():
+def test_guard_names_the_path_the_template_is_installed_at():
     text = GUARD.read_text()
-    m = re.search(r'WORKFLOW="\$REPO/(\S+)@refs/heads/main"', text)
-    assert m and (ROOT / m.group(1)).is_file()
+    assert re.search(r'WORKFLOW="\$REPO/\.github/workflows/board-lab\.yml@refs/heads/main"', text)
+    assert "board-lab.yml" in WORKFLOW.read_text()
+
+
+def test_setup_writes_the_lab_repository_into_the_guard(tmp_path):
+    text = (LAB / "setup-board.sh").read_text()
+    line = next(l for l in text.splitlines() if l.startswith('sed "s|^REPO='))
+    out = tmp_path / "guard"
+    cmd = line.replace('"$GUARD_DIR/job-guard.sh.tmp"', '"%s"' % out)
+    subprocess.run(["bash", "-c", cmd], env={"REPO": "someone/lab", "HERE": str(LAB), "PATH": os.environ["PATH"]},
+                   check=True)
+    installed = out.read_text()
+    assert installed.count('REPO="someone/lab"') == 1 and "npuzoo/board-lab" not in installed
+    assert GUARD.read_text().count('\nREPO="') == 1
+
+
+def test_public_repository_has_no_workflow_for_the_board():
+    # the runner belongs to the private lab repository; nothing here may target it
+    for wf in (ROOT / ".github" / "workflows").glob("*.yml"):
+        assert "self-hosted" not in wf.read_text() and "npuzoo-lab" not in wf.read_text(), wf.name
 
 
 def test_lab_workflow_has_no_pull_request_trigger():
@@ -81,6 +101,8 @@ def test_lab_workflow_has_no_pull_request_trigger():
     triggers = re.findall(r"^  ([a-z_]+):", on, re.M)
     assert sorted(triggers) == ["push", "workflow_dispatch"]
     assert "self-hosted" in text and "npuzoo-lab" in text
+    assert "repository: npuzoo/npuzoo" in text and "ref: main" in text
+    assert "REQUEST_FILE: ${{ github.event_name == 'push' && 'request.json' || '' }}" in text
     # inputs reach the script through env, never pasted into the shell line
     run_lines = [l for l in text.splitlines() if l.strip().startswith("run:")]
     assert run_lines and all("${{" not in l for l in run_lines)
@@ -99,9 +121,9 @@ def board_test(env):
 
 
 def test_request_file_is_valid_and_accepted():
-    r = json.loads((LAB / "request.json").read_text())
+    r = json.loads((LAB / "request.example.json").read_text())
     assert r["task"] in ("netcheck", "full")
-    p = board_test({"GITHUB_EVENT_NAME": "push"})
+    p = board_test({"GITHUB_EVENT_NAME": "push", "REQUEST_FILE": str(LAB / "request.example.json")})
     assert p.returncode == 0, p.stdout + p.stderr
     assert "task=%s runtime=%s model=%s" % (r["task"], r["runtime"], r["model"]) in p.stdout
 

@@ -1,14 +1,16 @@
 #!/bin/bash
 # npuzoo board lab: make a freshly flashed board a GitHub Actions runner for
-# npuzoo/npuzoo, so the board test runs without anyone at the board.
+# the private lab repository (npuzoo/board-lab), so the board test runs
+# without anyone at the board.
 #
 #   sudo bash lab/setup-board.sh                 asks for the registration token
+#   sudo bash lab/setup-board.sh --repo OWNER/NAME   another lab repository
 #   sudo bash lab/setup-board.sh --runner-tar actions-runner-linux-arm64-X.tar.gz
 #                                                use a runner package copied over by hand
 #   sudo bash lab/setup-board.sh --status        is the runner service up?
 #   sudo bash lab/setup-board.sh --uninstall     stop it and remove what this script added
 #
-# The token comes from github.com/npuzoo/npuzoo -> Settings -> Actions ->
+# The token comes from github.com/npuzoo/board-lab -> Settings -> Actions ->
 # Runners -> New self-hosted runner (the string after --token; it works for
 # one hour). It is typed here and sent only to GitHub.
 #
@@ -17,11 +19,12 @@
 # runtime and reads the NPU's load, both root-only); installs the job guard
 # (lab/job-guard.sh: only the board-lab workflow on main may run here);
 # downloads the runner (checking its SHA-256), registers it with the label
-# npuzoo-lab, and starts it as a service that comes back after a reboot.
+# npuzoo-lab, and starts it as a service that comes back after a reboot. On
+# Wi-Fi it turns the adapter's power saving off, which drops idle links.
 # Use a board that is only for testing.
 set -euo pipefail
 
-REPO_URL="https://github.com/npuzoo/npuzoo"
+REPO="npuzoo/board-lab"
 LAB_USER="npuzoo-lab"
 LAB_HOME="/home/$LAB_USER"
 RUNNER_DIR="$LAB_HOME/actions-runner"
@@ -40,15 +43,18 @@ MODE="install"
 while [ $# -gt 0 ]; do
   case "$1" in
     --token) TOKEN="${2:-}"; shift 2;;
+    --repo) REPO="${2:-}"; shift 2;;
     --runner-tar) TARBALL="${2:-}"; shift 2;;
     --name) NAME="${2:-}"; shift 2;;
     --status) MODE="status"; shift;;
     --uninstall) MODE="uninstall"; shift;;
-    -h|--help) sed -n '2,23p' "$0"; exit 0;;
+    -h|--help) sed -n '2,26p' "$0"; exit 0;;
     *) die "unknown option: $1 (see --help)";;
   esac
 done
 
+[[ "$REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || die "--repo '$REPO': OWNER/NAME"
+REPO_URL="https://github.com/$REPO"
 [ "$(id -u)" = 0 ] || die "run it with sudo:  sudo bash $0"
 
 svc() { (cd "$RUNNER_DIR" && ./svc.sh "$@"); }
@@ -102,7 +108,19 @@ mv "$SUDOERS.tmp" "$SUDOERS"
 
 # ------------------------------------------------------------ 4. the guard
 install -d -o root -g root -m 755 "$GUARD_DIR"
-install -o root -g root -m 755 "$HERE/job-guard.sh" "$GUARD_DIR/job-guard.sh"
+sed "s|^REPO=\".*\"\$|REPO=\"$REPO\"|" "$HERE/job-guard.sh" > "$GUARD_DIR/job-guard.sh.tmp"
+grep -qx "REPO=\"$REPO\"" "$GUARD_DIR/job-guard.sh.tmp" || die "could not set the repository in the guard"
+chown root:root "$GUARD_DIR/job-guard.sh.tmp"; chmod 755 "$GUARD_DIR/job-guard.sh.tmp"
+mv "$GUARD_DIR/job-guard.sh.tmp" "$GUARD_DIR/job-guard.sh"
+
+# ------------------------------------------------------------ 4b. Wi-Fi power saving off
+if command -v nmcli > /dev/null; then
+  nmcli -t -f NAME,TYPE connection show --active 2>/dev/null | while IFS= read -r line; do
+    [ "${line##*:}" = "802-11-wireless" ] || continue
+    con="${line%:*}"; con="${con//\\:/:}"
+    nmcli connection modify "$con" 802-11-wireless.powersave 2 && say "Wi-Fi power saving is off (it drops idle connections)."
+  done || true
+fi
 
 # ------------------------------------------------------------ 5. the runner package
 if [ -f "$RUNNER_DIR/.runner" ]; then

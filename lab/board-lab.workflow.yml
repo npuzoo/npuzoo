@@ -1,13 +1,15 @@
 name: board lab
 
-# The board test (lab/board-test.sh) on a real board: a self-hosted runner
-# labelled npuzoo-lab, set up with lab/setup-board.sh. Start it from the
-# Actions tab (Run workflow), or by changing lab/request.json on main.
+# This file belongs in the private lab repository (npuzoo/board-lab) as
+# .github/workflows/board-lab.yml, with a request.json next to it at the top
+# (see lab/README.md). It runs the board test from npuzoo/npuzoo main on the
+# lab board: a self-hosted runner labelled npuzoo-lab, set up with
+# lab/setup-board.sh. Start it from the Actions tab (Run workflow), or by
+# changing request.json on main.
 #
-# Never add pull_request (or any other) triggers here. The board's own hook,
-# lab/job-guard.sh, refuses every job that is not this workflow on main
-# started by a push or a dispatch -- both need write access -- so a fork's
-# pull request cannot run code on the board.
+# Keep the triggers to these two. The board's own hook, lab/job-guard.sh,
+# refuses every job that is not this workflow on main started by a push or a
+# dispatch.
 
 on:
   workflow_dispatch:
@@ -28,7 +30,7 @@ on:
         default: https://hf-mirror.com
   push:
     branches: [main]
-    paths: [lab/request.json]
+    paths: [request.json]
 
 permissions:
   contents: read
@@ -44,13 +46,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: npuzoo main
+        uses: actions/checkout@v4
+        with:
+          repository: npuzoo/npuzoo
+          ref: main
+          path: npuzoo
+
       - name: board test
         env:
           TASK: ${{ inputs.task }}
           RUNTIME: ${{ inputs.runtime }}
           MODEL: ${{ inputs.model }}
           HF_ENDPOINT: ${{ inputs.hf_endpoint }}
-        run: bash lab/board-test.sh
+          REQUEST_FILE: ${{ github.event_name == 'push' && 'request.json' || '' }}
+        run: bash npuzoo/lab/board-test.sh
 
       - name: keep the results
         if: always()

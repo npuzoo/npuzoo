@@ -1,27 +1,29 @@
 #!/bin/bash
-# npuzoo board lab: the board test, run by .github/workflows/board-lab.yml on
-# the lab board's runner. It is the 10-step manual check, without a person:
-# board info, standalone doctor, RKLLM runtime, install, doctor/list/find,
-# pull, run, bench, serve (OpenAI and Ollama APIs), driver/log/temperatures.
+# npuzoo board lab: the board test. The lab board's runner runs it from the
+# board-lab workflow (template: lab/board-lab.workflow.yml), which lives in a
+# private repository and checks out npuzoo/npuzoo main. It is the 10-step
+# manual check, without a person: board info, standalone doctor, RKLLM
+# runtime, install, doctor/list/find, pull, run, bench, serve (OpenAI and
+# Ollama APIs), driver/log/temperatures.
 #
-# What to run comes from the environment (a manual dispatch) or from
-# lab/request.json (a push that changes it):
+# What to run comes from the environment (a manual dispatch), or from the JSON
+# file named by REQUEST_FILE (a push that changes it):
 #   TASK         netcheck | full
 #   RUNTIME      RKLLM runtime release to install, e.g. 1.2.3
 #   MODEL        npuzoo model name, e.g. qwen3-1.7b
 #   HF_ENDPOINT  Hugging Face endpoint for pull, e.g. https://hf-mirror.com
 # DRY_RUN=1 prints the resolved request and stops.
 #
-# Everything goes to the job log (the repository is public, so is the log:
-# nothing here prints addresses or names of the board's network), and to
-# lab-out/ for the artifact. Exit 0 when every required step passed.
+# Everything goes to the job log and to lab-out/ for the artifact. Nothing
+# here prints addresses or names of the board's network. Exit 0 when every
+# required step passed.
 set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # ------------------------------------------------------------------ request
-if [ "${GITHUB_EVENT_NAME:-}" = "push" ] || [ -n "${REQUEST_FILE:-}" ]; then
-  req="${REQUEST_FILE:-$ROOT/lab/request.json}"
+if [ -n "${REQUEST_FILE:-}" ]; then
+  req="$REQUEST_FILE"
   vars="$(python3 - "$req" <<'PY'
 import json, shlex, sys
 r = json.load(open(sys.argv[1]))
@@ -45,7 +47,8 @@ case "$TASK" in netcheck|full) ;; *) bad "task '$TASK' (netcheck or full)";; esa
 HF_ENDPOINT="${HF_ENDPOINT%/}"
 
 echo "npuzoo board lab: task=$TASK runtime=$RUNTIME model=$MODEL hf_endpoint=$HF_ENDPOINT"
-echo "commit ${GITHUB_SHA:-$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo ?)}"
+NPUZOO_COMMIT="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo unknown)"
+echo "npuzoo commit $NPUZOO_COMMIT"
 [ "${DRY_RUN:-0}" = "1" ] && exit 0
 
 OUT="${OUT:-$PWD/lab-out}"
@@ -294,11 +297,11 @@ for r in "${RESULTS[@]}"; do
   printf "  step %-3s %-40s %-5s %5ss\n" "$n" "$title" "$status" "$secs"
   [ "$status" = "pass" ] || [ "$req" = "no" ] || failed=1
 done
-python3 - "$OUT/summary.json" "$TASK" "$RUNTIME" "$MODEL" "$HF_ENDPOINT" "${RESULTS[@]}" <<'PY'
+python3 - "$OUT/summary.json" "$TASK" "$RUNTIME" "$MODEL" "$HF_ENDPOINT" "$NPUZOO_COMMIT" "${RESULTS[@]}" <<'PY'
 import json, os, sys
-out, task, runtime, model, hf = sys.argv[1:6]
+out, task, runtime, model, hf, commit = sys.argv[1:7]
 steps = []
-for r in sys.argv[6:]:
+for r in sys.argv[7:]:
     n, title, status, secs, req = r.split("|")
     steps.append({"step": n, "title": title, "status": status, "seconds": int(secs), "required": req == "yes"})
 run = None
@@ -306,7 +309,7 @@ if os.environ.get("GITHUB_RUN_ID"):
     run = "%s/%s/actions/runs/%s" % (os.environ.get("GITHUB_SERVER_URL", "https://github.com"),
                                      os.environ.get("GITHUB_REPOSITORY"), os.environ["GITHUB_RUN_ID"])
 json.dump({"task": task, "runtime": runtime, "model": model, "hf_endpoint": hf,
-           "commit": os.environ.get("GITHUB_SHA"), "run": run, "steps": steps},
+           "npuzoo_commit": commit, "run": run, "steps": steps},
           open(out, "w"), ensure_ascii=False, indent=2)
 PY
 show "$OUT/summary.json"

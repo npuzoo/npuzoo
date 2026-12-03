@@ -8,11 +8,12 @@
   A damaged file is downloaded again.
 - Board lab (`lab/`): a real board runs the board test from GitHub Actions,
   with nobody at the board. `setup-board.sh` makes a board a self-hosted
-  runner; `board-test.sh` is the 10-step check (doctor, runtime, install,
-  list/find, pull, run, bench, serve, driver); `netcheck.sh` says which
-  download sites answer and how fast. The runner's own hook, `job-guard.sh`,
-  takes only the `board lab` workflow from `main`, so a pull request from a
-  fork cannot run on the board.
+  runner of a private lab repository, whose workflow
+  (`board-lab.workflow.yml`) runs this repository's `main`; `board-test.sh`
+  is the 10-step check (doctor, runtime, install, list/find, pull, run,
+  bench, serve, driver); `netcheck.sh` says which download sites answer and
+  how fast. The runner's own hook, `job-guard.sh`, takes only that workflow
+  from the lab repository's `main`.
 
 ## 0.2.2 — 2026-12-02
 
