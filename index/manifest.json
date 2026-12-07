@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "generated": "2026-11-30T16:00Z",
+ "generated": "2026-12-07T15:48Z",
  "note": "Which file `npuzoo pull` downloads for which board. Builds marked origin=community were published by other people; npuzoo links to them and has not tested them. verified=true only after a board run with a log.",
  "models": [
   {
@@ -35,21 +35,78 @@
    ],
    "builds": [
     {
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "toolkit": "1.3.1",
+     "file": "Qwen3-0.6B_RK3576_w4a16_g128.rkllm",
+     "bytes": 855197316,
+     "sha256": "68d7a7384d2bde608aaa9afb6abf308a02b0d1275dfdfa79ea00e86ce5a42dcc",
+     "sources": {
+      "huggingface": {
+       "repo": "HanzoHuang/Qwen3-0.6B-RKLLM",
+       "path": "v1.3.1-8k/RK3576/Qwen3-0.6B_RK3576_w4a16_g128.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "HanzoHuang",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "toolkit": "1.3.1",
+     "file": "Qwen3-0.6B_RK3576_w8a8.rkllm",
+     "bytes": 1005207564,
+     "sha256": "952f973aa4cad7b5cdba272f0b840f7ff8a9c1891ad54d86f3ddee96ea65b0b3",
+     "sources": {
+      "huggingface": {
+       "repo": "HanzoHuang/Qwen3-0.6B-RKLLM",
+       "path": "v1.3.1-8k/RK3576/Qwen3-0.6B_RK3576_w8a8.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "HanzoHuang",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    },
+    {
      "chip": "rk3588",
      "dtype": "w8a8",
      "toolkit": "1.2.1",
      "file": "Qwen3-0.6B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm",
-     "bytes": 932189806,
-     "sha256": "33eaa663d464507081c1b8cb8b076b0733cf4e1df313a85f4f6ef480a93f8179",
+     "bytes": 952996582,
+     "sha256": "0c42f6fc00956c2db8fbb36dc4387ecf90a908a27b28ab46a280230656184cd6",
      "sources": {
       "huggingface": {
-       "repo": "dulimov/Qwen3-0.6B-rk3588-1.2.1-unsloth",
+       "repo": "dulimov/Qwen3-0.6B-rk3588-1.2.1-unsloth-16k",
        "path": "Qwen3-0.6B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm"
       }
      },
      "origin": "community",
      "author": "dulimov",
      "license": null,
+     "verified": false,
+     "verified_on": null
+    },
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.3.1",
+     "file": "Qwen3-0.6B_RK3588_w8a8.rkllm",
+     "bytes": 940472860,
+     "sha256": "e44b54f0d3cada813c11bda973c0abb73270f183b5623f74bd8eafa78a43b03b",
+     "sources": {
+      "huggingface": {
+       "repo": "HanzoHuang/Qwen3-0.6B-RKLLM",
+       "path": "v1.3.1-8k/RK3588/Qwen3-0.6B_RK3588_w8a8.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "HanzoHuang",
+     "license": "apache-2.0",
      "verified": false,
      "verified_on": null
     }
@@ -375,6 +432,25 @@
      "license": "apache-2.0",
      "verified": false,
      "verified_on": null
+    },
+    {
+     "chip": "rk3588",
+     "dtype": "w8a8",
+     "toolkit": "1.3.1",
+     "file": "Qwen3-8B_RK3588_w8a8.rkllm",
+     "bytes": 8869813284,
+     "sha256": "468cf66ad018d94ea6bf70299ce70455fdca2127cd1d5541fb8922af06dbb301",
+     "sources": {
+      "huggingface": {
+       "repo": "HanzoHuang/Qwen3-8B-RKLLM",
+       "path": "v1.3.1-8k/RK3588/Qwen3-8B_RK3588_w8a8.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "HanzoHuang",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
     }
    ],
    "matrix": [],
@@ -411,6 +487,44 @@
     }
    ],
    "builds": [
+    {
+     "chip": "rk3576",
+     "dtype": "w4a16_g128",
+     "toolkit": "1.3.1",
+     "file": "Qwen3.5-0.8B_RK3576_w4a16_g128.rkllm",
+     "bytes": 1331932612,
+     "sha256": "63ff324bbd38d73b1e452d493fe1b675e97d54a1140fe40fb979c6a22574f0b3",
+     "sources": {
+      "huggingface": {
+       "repo": "HanzoHuang/Qwen3.5-0.8B-RKLLM",
+       "path": "v1.3.1-8k/RK3576/Qwen3.5-0.8B_RK3576_w4a16_g128.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "HanzoHuang",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    },
+    {
+     "chip": "rk3576",
+     "dtype": "w8a8",
+     "toolkit": "1.3.1",
+     "file": "Qwen3.5-0.8B_RK3576_w8a8.rkllm",
+     "bytes": 1519901516,
+     "sha256": "c8c37aec19710e8ba2bd1d268c55ad2634b2c67ee63e4a33c47ceba93b3940fe",
+     "sources": {
+      "huggingface": {
+       "repo": "HanzoHuang/Qwen3.5-0.8B-RKLLM",
+       "path": "v1.3.1-8k/RK3576/Qwen3.5-0.8B_RK3576_w8a8.rkllm"
+      }
+     },
+     "origin": "community",
+     "author": "HanzoHuang",
+     "license": "apache-2.0",
+     "verified": false,
+     "verified_on": null
+    },
     {
      "chip": "rk3588",
      "dtype": "w8a8",
@@ -1095,18 +1209,18 @@
     {
      "chip": "rk3588",
      "dtype": "w8a8",
-     "toolkit": "1.1.2",
+     "toolkit": "1.1.4",
      "file": "DeepSeek-R1-Distill-Qwen-1.5B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm",
-     "bytes": 2035400060,
-     "sha256": "9ad566ac65f31c016bc06c4a4f48808f8f4cc2564f44e55efbbffe6ccba3e765",
+     "bytes": 2035400092,
+     "sha256": "b4ff3e751cd73bdb0a988106cf2ad0d28bcde5527ebba0f4d6e45c1bee58fd9e",
      "sources": {
       "huggingface": {
-       "repo": "jbower/DeepSeek-R1-Distill-Qwen-1.5B-rk3588-1.1.2",
+       "repo": "datakurre/DeepSeek-R1-Distill-Qwen-1.5B-rk3588-1.1.4",
        "path": "DeepSeek-R1-Distill-Qwen-1.5B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm"
       }
      },
      "origin": "community",
-     "author": "jbower",
+     "author": "datakurre",
      "license": "mit",
      "verified": false,
      "verified_on": null
