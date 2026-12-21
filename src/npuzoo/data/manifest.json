@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "generated": "2026-12-14T21:15Z",
+ "generated": "2026-12-21T12:11Z",
  "note": "Which file `npuzoo pull` downloads for which board. Builds marked origin=community were published by other people; npuzoo links to them and has not tested them. verified=true only after a board run with a log.",
  "models": [
   {
@@ -77,11 +77,11 @@
      "dtype": "w8a8",
      "toolkit": "1.2.1",
      "file": "Qwen3-0.6B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm",
-     "bytes": 932189806,
-     "sha256": "33eaa663d464507081c1b8cb8b076b0733cf4e1df313a85f4f6ef480a93f8179",
+     "bytes": 952996582,
+     "sha256": "0c42f6fc00956c2db8fbb36dc4387ecf90a908a27b28ab46a280230656184cd6",
      "sources": {
       "huggingface": {
-       "repo": "dulimov/Qwen3-0.6B-rk3588-1.2.1-unsloth",
+       "repo": "dulimov/Qwen3-0.6B-rk3588-1.2.1-unsloth-16k",
        "path": "Qwen3-0.6B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm"
       }
      },
@@ -1228,18 +1228,18 @@
     {
      "chip": "rk3588",
      "dtype": "w8a8",
-     "toolkit": "1.2.0",
-     "file": "DeepSeek-R1-Distill-Qwen-1.5B-rk3588-w8a8-opt-1-hybrid-ratio-0.0.rkllm",
-     "bytes": 2040247612,
-     "sha256": "3fbc981625cfc81ef2498d162e91f7327069ac8596e9af503529d83187c4368c",
+     "toolkit": "1.2.2",
+     "file": "DeepSeek-R1-Distill-Qwen-1.5B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm",
+     "bytes": 2049333260,
+     "sha256": "66668f1f6ba19967eeb40988b8cc64f807cb156e901e88daea2d2091b4607ce8",
      "sources": {
       "huggingface": {
-       "repo": "imkebe/DeepSeek-R1-Distill-Qwen-1.5B-rk3588-1.2.0",
-       "path": "DeepSeek-R1-Distill-Qwen-1.5B-rk3588-w8a8-opt-1-hybrid-ratio-0.0.rkllm"
+       "repo": "nmcglo/DeepSeek-R1-Distill-Qwen-1.5B-rk3588-1.2.2",
+       "path": "DeepSeek-R1-Distill-Qwen-1.5B-rk3588-w8a8-opt-0-hybrid-ratio-0.0.rkllm"
       }
      },
      "origin": "community",
-     "author": "imkebe",
+     "author": "nmcglo",
      "license": "mit",
      "verified": false,
      "verified_on": null
